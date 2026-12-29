@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Poses the player's arms and torso in third-person view during Hug, Headpat, and Spank interactions.
+ * Loops the player's arms and torso in third-person view during Hug, Headpat, Spank, and Squeeze.
  * Runs right before PlayerEntityModel copies arm transforms to outer sleeve layers.
  */
 @Mixin(BipedEntityModel.class)
@@ -35,35 +35,41 @@ public abstract class BipedEntityModelMixin<T extends LivingEntity> {
         int ticks = companion.getInteractTicks();
         if (ticks <= 0) return;
 
+        float ramp = MathHelper.clamp((float) ticks / 8.0F, 0.0F, 1.0F);
         if (mode == YukiEntity.INTERACT_HUG) {
-            float u = 1.0F - (float) ticks / 55.0F;
-            float fade = MathHelper.clamp(u / 0.18F, 0.0F, 1.0F) * MathHelper.clamp((1.0F - u) / 0.22F, 0.0F, 1.0F);
-            this.body.pitch = MathHelper.lerp(fade, this.body.pitch, 0.14F);
-            this.rightArm.pitch = MathHelper.lerp(fade, this.rightArm.pitch, -1.32F);
-            this.rightArm.yaw = MathHelper.lerp(fade, this.rightArm.yaw, -0.44F);
-            this.rightArm.roll = MathHelper.lerp(fade, this.rightArm.roll, 0.08F);
-            this.leftArm.pitch = MathHelper.lerp(fade, this.leftArm.pitch, -1.32F);
-            this.leftArm.yaw = MathHelper.lerp(fade, this.leftArm.yaw, 0.44F);
-            this.leftArm.roll = MathHelper.lerp(fade, this.leftArm.roll, -0.08F);
+            float squeeze = 0.5F + 0.5F * MathHelper.sin(animationProgress * 0.22F);
+            this.body.pitch = MathHelper.lerp(ramp, this.body.pitch, 0.14F + squeeze * 0.04F);
+            this.rightArm.pitch = MathHelper.lerp(ramp, this.rightArm.pitch, -1.32F - squeeze * 0.08F);
+            this.rightArm.yaw = MathHelper.lerp(ramp, this.rightArm.yaw, -0.44F - squeeze * 0.06F);
+            this.rightArm.roll = MathHelper.lerp(ramp, this.rightArm.roll, 0.08F);
+            this.leftArm.pitch = MathHelper.lerp(ramp, this.leftArm.pitch, -1.32F - squeeze * 0.08F);
+            this.leftArm.yaw = MathHelper.lerp(ramp, this.leftArm.yaw, 0.44F + squeeze * 0.06F);
+            this.leftArm.roll = MathHelper.lerp(ramp, this.leftArm.roll, -0.08F);
         } else if (mode == YukiEntity.INTERACT_HEADPAT) {
-            float u = 1.0F - (float) ticks / 60.0F;
-            float fade = MathHelper.clamp(u / 0.14F, 0.0F, 1.0F) * MathHelper.clamp((1.0F - u) / 0.20F, 0.0F, 1.0F);
-            float pat = MathHelper.sin(animationProgress * 0.65F);
-            this.body.pitch = MathHelper.lerp(fade, this.body.pitch, 0.08F);
-            this.rightArm.pitch = MathHelper.lerp(fade, this.rightArm.pitch, -1.85F + pat * 0.14F);
-            this.rightArm.yaw = MathHelper.lerp(fade, this.rightArm.yaw, -0.18F + pat * 0.08F);
-            this.rightArm.roll = MathHelper.lerp(fade, this.rightArm.roll, -0.06F);
+            float pat = MathHelper.sin(animationProgress * 0.55F);
+            this.body.pitch = MathHelper.lerp(ramp, this.body.pitch, 0.08F);
+            this.rightArm.pitch = MathHelper.lerp(ramp, this.rightArm.pitch, -1.85F + pat * 0.16F);
+            this.rightArm.yaw = MathHelper.lerp(ramp, this.rightArm.yaw, -0.18F + pat * 0.10F);
+            this.rightArm.roll = MathHelper.lerp(ramp, this.rightArm.roll, -0.06F);
         } else if (mode == YukiEntity.INTERACT_SPANK) {
-            float u = 1.0F - (float) ticks / 42.0F;
-            float env = MathHelper.clamp(u / 0.14F, 0.0F, 1.0F) * MathHelper.clamp((1.0F - u) / 0.24F, 0.0F, 1.0F);
-            // Crisp windup (0..0.24) -> forward tap (0.26..0.46) -> settle back
-            float strike = u < 0.24F
-                    ? -MathHelper.sin((u / 0.24F) * (float) Math.PI * 0.5F) * 0.55F
-                    : MathHelper.sin(MathHelper.clamp((u - 0.24F) / 0.28F, 0.0F, 1.0F) * (float) Math.PI);
-            this.body.pitch = MathHelper.lerp(env, this.body.pitch, 0.14F * Math.max(0.0F, strike));
-            this.rightArm.pitch = MathHelper.lerp(env, this.rightArm.pitch, -0.68F - strike * 0.52F);
-            this.rightArm.yaw = MathHelper.lerp(env, this.rightArm.yaw, -0.22F);
-            this.rightArm.roll = MathHelper.lerp(env, this.rightArm.roll, 0.16F * strike);
+            float u = (float) ((ticks - 1) % 36) / 36.0F;
+            float strike = u < 0.28F
+                    ? -MathHelper.sin((u / 0.28F) * (float) Math.PI * 0.5F) * 0.58F
+                    : MathHelper.sin(MathHelper.clamp((u - 0.28F) / 0.30F, 0.0F, 1.0F) * (float) Math.PI);
+            this.body.pitch = MathHelper.lerp(ramp, this.body.pitch, 0.14F * Math.max(0.0F, strike));
+            this.rightArm.pitch = MathHelper.lerp(ramp, this.rightArm.pitch, -0.68F - strike * 0.54F);
+            this.rightArm.yaw = MathHelper.lerp(ramp, this.rightArm.yaw, -0.22F);
+            this.rightArm.roll = MathHelper.lerp(ramp, this.rightArm.roll, 0.18F * strike);
+        } else if (mode == YukiEntity.INTERACT_SQUEEZE) {
+            float sqL = MathHelper.sin(animationProgress * 0.58F);
+            float sqR = MathHelper.sin(animationProgress * 0.58F + (float) Math.PI * 0.85F);
+            this.body.pitch = MathHelper.lerp(ramp, this.body.pitch, 0.10F);
+            this.rightArm.pitch = MathHelper.lerp(ramp, this.rightArm.pitch, -1.24F - sqR * 0.12F);
+            this.rightArm.yaw = MathHelper.lerp(ramp, this.rightArm.yaw, -0.26F - sqR * 0.08F);
+            this.rightArm.roll = MathHelper.lerp(ramp, this.rightArm.roll, -0.10F + sqR * 0.12F);
+            this.leftArm.pitch = MathHelper.lerp(ramp, this.leftArm.pitch, -1.24F - sqL * 0.12F);
+            this.leftArm.yaw = MathHelper.lerp(ramp, this.leftArm.yaw, 0.26F + sqL * 0.08F);
+            this.leftArm.roll = MathHelper.lerp(ramp, this.leftArm.roll, 0.10F - sqL * 0.12F);
         }
     }
 }

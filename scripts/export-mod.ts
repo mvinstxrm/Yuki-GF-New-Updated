@@ -431,7 +431,7 @@ async function main() {
     );
   }
 
-  console.log('Exported Fabric 1.20.1 mod v1.7.1 to ./fabric-mod/');
+  console.log('Exported Fabric 1.20.1 mod v1.7.2 to ./fabric-mod/');
   console.log(` - Text/Java/JSON/Gradle files: ${textFiles.length}`);
   console.log(
     ` - yuki_rig.bin: ${stats.byteLength} bytes (${stats.nodeCount} nodes, ${stats.triangleCount} tris, ${stats.hairStrandCount} strands, ${stats.skirtVertexCount} skirt verts)`

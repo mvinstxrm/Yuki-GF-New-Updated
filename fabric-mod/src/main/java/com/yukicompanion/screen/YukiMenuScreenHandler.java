@@ -41,6 +41,7 @@ public class YukiMenuScreenHandler extends ScreenHandler {
     public static final int BTN_ACTION_SLEEP = 5;
     public static final int BTN_ACTION_HEADPAT = 6;
     public static final int BTN_ACTION_SPANK = 7;
+    public static final int BTN_ACTION_SQUEEZE = 8;
 
     public static final int BTN_GATHER_FOOD = 10;
     public static final int BTN_GATHER_WOOD = 11;
@@ -171,7 +172,7 @@ public class YukiMenuScreenHandler extends ScreenHandler {
 
         // Ensure Yuki belongs to the interacting player once they command/talk to her
         if (!this.yuki.isTamed() && (id == BTN_ACTION_FOLLOW || id == BTN_ACTION_STAY || id == BTN_ACTION_SIT
-                || id == BTN_ACTION_HUG || id == BTN_ACTION_HEADPAT || id == BTN_ACTION_SPANK
+                || id == BTN_ACTION_HUG || id == BTN_ACTION_HEADPAT || id == BTN_ACTION_SPANK || id == BTN_ACTION_SQUEEZE
                 || id == BTN_GATHER_TOGGLE || (id >= BTN_TALK_BASE && id < BTN_TALK_BASE + 6))) {
             this.yuki.setOwner(player);
         }
@@ -209,6 +210,10 @@ public class YukiMenuScreenHandler extends ScreenHandler {
                 return true;
             case BTN_ACTION_SPANK:
                 this.yuki.requestSpank(player);
+                if (player instanceof ServerPlayerEntity sp) sp.closeHandledScreen();
+                return true;
+            case BTN_ACTION_SQUEEZE:
+                this.yuki.requestSqueeze(player);
                 if (player instanceof ServerPlayerEntity sp) sp.closeHandledScreen();
                 return true;
             case BTN_TOGGLE_STOCKINGS:

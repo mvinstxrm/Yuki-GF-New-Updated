@@ -1502,61 +1502,65 @@ public class YukiEntityModel extends EntityModel<YukiEntity> implements ModelWit
             }
         }
 
-        // Warm hug animation
-        if (hugTicks > 0 && this.handSwingProgress <= 0.0F) {
-            float u = 1.0F - (float) hugTicks / 55.0F;
-            float fade = MathHelper.clamp(u / 0.20F, 0.0F, 1.0F) * MathHelper.clamp((1.0F - u) / 0.24F, 0.0F, 1.0F);
-            if (r.spineIdx >= 0) rotX[r.spineIdx] = MathHelper.lerp(fade, rotX[r.spineIdx], 0.14F);
+        // Warm looping hug animation (runs until player presses Shift)
+        if ((hugTicks > 0 || interactMode == YukiEntity.INTERACT_HUG) && this.handSwingProgress <= 0.0F) {
+            float t = (float) Math.max(1, interactMode == YukiEntity.INTERACT_HUG ? interactTicks : hugTicks);
+            float ramp = MathHelper.clamp(t / 10.0F, 0.0F, 1.0F);
+            float sway = MathHelper.sin(animationProgress * 0.14F);
+            float squeeze = 0.5F + 0.5F * MathHelper.sin(animationProgress * 0.22F);
+            if (r.spineIdx >= 0) {
+                rotX[r.spineIdx] = MathHelper.lerp(ramp, rotX[r.spineIdx], 0.14F + squeeze * 0.04F);
+                rotZ[r.spineIdx] += sway * 0.04F * ramp;
+            }
             if (r.headIdx >= 0) {
-                rotX[r.headIdx] = MathHelper.lerp(fade, rotX[r.headIdx], 0.08F);
-                rotZ[r.headIdx] -= 0.18F * fade;
+                rotX[r.headIdx] = MathHelper.lerp(ramp, rotX[r.headIdx], 0.09F + squeeze * 0.03F);
+                rotZ[r.headIdx] -= (0.18F + sway * 0.06F) * ramp;
             }
             if (r.leftUpperArmIdx >= 0) {
-                rotX[r.leftUpperArmIdx] = MathHelper.lerp(fade, rotX[r.leftUpperArmIdx], -1.38F);
-                rotY[r.leftUpperArmIdx] = MathHelper.lerp(fade, rotY[r.leftUpperArmIdx], -0.44F);
-                rotZ[r.leftUpperArmIdx] = MathHelper.lerp(fade, rotZ[r.leftUpperArmIdx], 0.14F);
+                rotX[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.leftUpperArmIdx], -1.38F - squeeze * 0.06F);
+                rotY[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotY[r.leftUpperArmIdx], -0.44F - squeeze * 0.05F);
+                rotZ[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.leftUpperArmIdx], 0.14F);
             }
             if (r.rightUpperArmIdx >= 0) {
-                rotX[r.rightUpperArmIdx] = MathHelper.lerp(fade, rotX[r.rightUpperArmIdx], -1.38F);
-                rotY[r.rightUpperArmIdx] = MathHelper.lerp(fade, rotY[r.rightUpperArmIdx], 0.44F);
-                rotZ[r.rightUpperArmIdx] = MathHelper.lerp(fade, rotZ[r.rightUpperArmIdx], -0.14F);
+                rotX[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.rightUpperArmIdx], -1.38F - squeeze * 0.06F);
+                rotY[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotY[r.rightUpperArmIdx], 0.44F + squeeze * 0.05F);
+                rotZ[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.rightUpperArmIdx], -0.14F);
             }
-            if (r.leftForearmIdx >= 0) rotX[r.leftForearmIdx] = MathHelper.lerp(fade, rotX[r.leftForearmIdx], -0.78F);
-            if (r.rightForearmIdx >= 0) rotX[r.rightForearmIdx] = MathHelper.lerp(fade, rotX[r.rightForearmIdx], -0.78F);
+            if (r.leftForearmIdx >= 0) rotX[r.leftForearmIdx] = MathHelper.lerp(ramp, rotX[r.leftForearmIdx], -0.78F - squeeze * 0.08F);
+            if (r.rightForearmIdx >= 0) rotX[r.rightForearmIdx] = MathHelper.lerp(ramp, rotX[r.rightForearmIdx], -0.78F - squeeze * 0.08F);
         }
 
-        // Cute headpat reaction (leaning happily into the player's hand)
+        // Cute looping headpat reaction (leaning happily into the player's hand)
         if (interactMode == YukiEntity.INTERACT_HEADPAT && interactTicks > 0 && this.handSwingProgress <= 0.0F) {
-            float u = 1.0F - (float) interactTicks / 60.0F;
-            float fade = MathHelper.clamp(u / 0.16F, 0.0F, 1.0F) * MathHelper.clamp((1.0F - u) / 0.20F, 0.0F, 1.0F);
-            float patOsc = MathHelper.sin(animationProgress * 0.65F);
-            if (r.spineIdx >= 0) rotX[r.spineIdx] = MathHelper.lerp(fade, rotX[r.spineIdx], 0.06F);
+            float ramp = MathHelper.clamp((float) interactTicks / 8.0F, 0.0F, 1.0F);
+            float patOsc = MathHelper.sin(animationProgress * 0.55F);
+            if (r.spineIdx >= 0) rotX[r.spineIdx] = MathHelper.lerp(ramp, rotX[r.spineIdx], 0.06F + patOsc * 0.025F);
             if (r.headIdx >= 0) {
-                rotX[r.headIdx] = MathHelper.lerp(fade, rotX[r.headIdx], 0.12F + patOsc * 0.06F);
-                rotZ[r.headIdx] += (0.14F * MathHelper.sin(animationProgress * 0.30F)) * fade;
+                rotX[r.headIdx] = MathHelper.lerp(ramp, rotX[r.headIdx], 0.12F + patOsc * 0.08F);
+                rotZ[r.headIdx] += (0.14F * MathHelper.sin(animationProgress * 0.24F)) * ramp;
             }
             if (r.leftUpperArmIdx >= 0) {
-                rotX[r.leftUpperArmIdx] = MathHelper.lerp(fade, rotX[r.leftUpperArmIdx], -0.45F);
-                rotZ[r.leftUpperArmIdx] = MathHelper.lerp(fade, rotZ[r.leftUpperArmIdx], 0.16F);
+                rotX[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.leftUpperArmIdx], -0.45F);
+                rotZ[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.leftUpperArmIdx], 0.16F);
             }
             if (r.rightUpperArmIdx >= 0) {
-                rotX[r.rightUpperArmIdx] = MathHelper.lerp(fade, rotX[r.rightUpperArmIdx], -0.45F);
-                rotZ[r.rightUpperArmIdx] = MathHelper.lerp(fade, rotZ[r.rightUpperArmIdx], -0.16F);
+                rotX[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.rightUpperArmIdx], -0.45F);
+                rotZ[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.rightUpperArmIdx], -0.16F);
             }
-            if (r.leftForearmIdx >= 0) rotX[r.leftForearmIdx] = MathHelper.lerp(fade, rotX[r.leftForearmIdx], -1.05F);
-            if (r.rightForearmIdx >= 0) rotX[r.rightForearmIdx] = MathHelper.lerp(fade, rotX[r.rightForearmIdx], -1.05F);
+            if (r.leftForearmIdx >= 0) rotX[r.leftForearmIdx] = MathHelper.lerp(ramp, rotX[r.leftForearmIdx], -1.05F);
+            if (r.rightForearmIdx >= 0) rotX[r.rightForearmIdx] = MathHelper.lerp(ramp, rotX[r.rightForearmIdx], -1.05F);
         }
 
-        // Playful spank reaction (back turned to player, surprised bounce + shy glance over shoulder)
+        // Playful looping spank reaction (36-tick cycle synced with sound & hop)
         if (interactMode == YukiEntity.INTERACT_SPANK && interactTicks > 0 && this.handSwingProgress <= 0.0F) {
-            float u = 1.0F - (float) interactTicks / 42.0F;
-            float fade = MathHelper.clamp(u / 0.14F, 0.0F, 1.0F) * MathHelper.clamp((1.0F - u) / 0.24F, 0.0F, 1.0F);
-            float react = u >= 0.26F ? MathHelper.clamp((u - 0.26F) / 0.14F, 0.0F, 1.0F) * MathHelper.clamp((1.0F - u) / 0.35F, 0.0F, 1.0F) : 0.0F;
+            float u = (float) ((interactTicks - 1) % 36) / 36.0F;
+            float ramp = MathHelper.clamp((float) interactTicks / 6.0F, 0.0F, 1.0F);
+            float react = u >= 0.30F ? MathHelper.clamp((u - 0.30F) / 0.12F, 0.0F, 1.0F) * MathHelper.clamp((1.0F - u) / 0.34F, 0.0F, 1.0F) : 0.0F;
             if (r.pelvisIdx >= 0) posY[r.pelvisIdx] += react * 0.025F;
-            if (r.spineIdx >= 0) rotX[r.spineIdx] = MathHelper.lerp(react, rotX[r.spineIdx], 0.20F);
+            if (r.spineIdx >= 0) rotX[r.spineIdx] = MathHelper.lerp(react, rotX[r.spineIdx], 0.22F);
             if (r.headIdx >= 0) {
-                rotY[r.headIdx] = MathHelper.lerp(fade, rotY[r.headIdx], -0.68F);
-                rotZ[r.headIdx] = MathHelper.lerp(fade, rotZ[r.headIdx], -0.10F);
+                rotY[r.headIdx] = MathHelper.lerp(ramp, rotY[r.headIdx], -0.72F);
+                rotZ[r.headIdx] = MathHelper.lerp(ramp, rotZ[r.headIdx], -0.12F);
                 rotX[r.headIdx] = MathHelper.lerp(react, rotX[r.headIdx], -0.06F);
             }
             if (r.leftUpperArmIdx >= 0) {
@@ -1569,6 +1573,38 @@ public class YukiEntityModel extends EntityModel<YukiEntity> implements ModelWit
             }
             if (r.leftForearmIdx >= 0) rotX[r.leftForearmIdx] = MathHelper.lerp(react, rotX[r.leftForearmIdx], -1.08F);
             if (r.rightForearmIdx >= 0) rotX[r.rightForearmIdx] = MathHelper.lerp(react, rotX[r.rightForearmIdx], -1.08F);
+        }
+
+        // Playful looping giggle & shy reaction ("Жмякать")
+        if (interactMode == YukiEntity.INTERACT_SQUEEZE && interactTicks > 0 && this.handSwingProgress <= 0.0F) {
+            float ramp = MathHelper.clamp((float) interactTicks / 8.0F, 0.0F, 1.0F);
+            float giggle = MathHelper.sin(animationProgress * 0.85F);
+            float sway = MathHelper.sin(animationProgress * 0.36F);
+            if (r.pelvisIdx >= 0) posY[r.pelvisIdx] += Math.abs(giggle) * 0.014F * ramp;
+            if (r.spineIdx >= 0) {
+                rotX[r.spineIdx] = MathHelper.lerp(ramp, rotX[r.spineIdx], 0.06F + giggle * 0.045F);
+                rotY[r.spineIdx] += sway * 0.12F * ramp;
+                rotZ[r.spineIdx] += sway * 0.06F * ramp;
+            }
+            if (r.headIdx >= 0) {
+                rotX[r.headIdx] = MathHelper.lerp(ramp, rotX[r.headIdx], 0.08F + giggle * 0.07F);
+                rotY[r.headIdx] += MathHelper.sin(animationProgress * 0.42F) * 0.18F * ramp;
+                rotZ[r.headIdx] += (0.12F + sway * 0.08F) * ramp;
+            }
+            if (r.leftShoulderIdx >= 0) rotZ[r.leftShoulderIdx] -= (0.08F + Math.abs(giggle) * 0.06F) * ramp;
+            if (r.rightShoulderIdx >= 0) rotZ[r.rightShoulderIdx] += (0.08F + Math.abs(giggle) * 0.06F) * ramp;
+            if (r.leftUpperArmIdx >= 0) {
+                rotX[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.leftUpperArmIdx], -0.82F - giggle * 0.08F);
+                rotY[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotY[r.leftUpperArmIdx], -0.32F);
+                rotZ[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.leftUpperArmIdx], 0.24F);
+            }
+            if (r.rightUpperArmIdx >= 0) {
+                rotX[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.rightUpperArmIdx], -0.82F + giggle * 0.08F);
+                rotY[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotY[r.rightUpperArmIdx], 0.32F);
+                rotZ[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.rightUpperArmIdx], -0.24F);
+            }
+            if (r.leftForearmIdx >= 0) rotX[r.leftForearmIdx] = MathHelper.lerp(ramp, rotX[r.leftForearmIdx], -1.05F);
+            if (r.rightForearmIdx >= 0) rotX[r.rightForearmIdx] = MathHelper.lerp(ramp, rotX[r.rightForearmIdx], -1.05F);
         }
 
         // Attack swing animation
@@ -2124,7 +2160,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: yuki-companion-fabric-1.20.1-v1.7.1
+          name: yuki-companion-fabric-1.20.1-v1.7.2
           retention-days: 3
           path: |
             build/libs/*.jar
@@ -2135,8 +2171,8 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: \${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.7.1' }}
-          name: \${{ startsWith(github.ref, 'refs/tags/v') && format('Yuki Companion {0} (Fabric 1.20.1)', github.ref_name) || 'Yuki Companion v1.7.1 (Fabric 1.20.1)' }}
+          tag_name: \${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.7.2' }}
+          name: \${{ startsWith(github.ref, 'refs/tags/v') && format('Yuki Companion {0} (Fabric 1.20.1)', github.ref_name) || 'Yuki Companion v1.7.2 (Fabric 1.20.1)' }}
           files: |
             build/libs/*.jar
             !build/libs/*-sources.jar
@@ -2155,7 +2191,7 @@ yarn_mappings=1.20.1+build.10
 loader_version=0.15.11
 fabric_version=0.91.1+1.20.1
 
-mod_version=1.7.1
+mod_version=1.7.2
 maven_group=com.yukicompanion
 archives_base_name=yukicompanion
 `,
@@ -2270,9 +2306,9 @@ out/
     {
       path: 'README.md',
       language: 'markdown',
-      content: `# Yuki Companion (Fabric 1.20.1) — v1.7.1
+      content: `# Yuki Companion (Fabric 1.20.1) — v1.7.2
 
-Мод добавляет **4 уникальные сестры-компаньоны** с точным 1:1 переносом скульптурных 3D-моделей (\`yuki_rig.bin\`, \`sara_rig.bin\`, \`hana_rig.bin\`, \`luna_rig.bin\`, формат \`YKRG v1\`), физикой волос и плиссированных юбок, 8 HD выражениями лица \`64×64\`, 2-блочным **Шкафчиком** с расширенным гардеробом, **Молотком дома**, живыми взаимодействиями от 3-го лица (**Обнимашки**, **Погладить по голове**, **Шлёпнуть**), свободным перемещением и облегающей 3D-бронёй.
+Мод добавляет **4 уникальные сестры-компаньоны** с точным 1:1 переносом скульптурных 3D-моделей (\`yuki_rig.bin\`, \`sara_rig.bin\`, \`hana_rig.bin\`, \`luna_rig.bin\`, формат \`YKRG v1\`), физикой волос и плиссированных юбок, 8 HD выражениями лица \`64×64\`, 2-блочным **Шкафчиком** с расширенным гардеробом, **Молотком дома**, цикличными взаимодействиями от **1-го и 3-го лица** (**Обнимашки**, **Погладить**, **Шлёпнуть**, **Жмякать** — до нажатия **Shift**), свободным перемещением и облегающей 3D-бронёй.
 
 ## Четыре сестры
 
@@ -2283,9 +2319,9 @@ out/
 | **Хана** | 1.58 м | Миниатюрная с мягкими изгибами, тёплые солнечные пряди, цветок сакуры | Мёд, печенье, ягоды, яблоки, пионы, маки |
 | **Луна** | 1.79 м | Высокая «песочные часы», иссиня-фиолетовые волосы, чокер и полумесяц | Аметист, жемчуг Края, светящиеся ягоды, алмазы, орхидеи |
 
-## Сборка и релизы (v1.7.1)
+## Сборка и релизы (v1.7.2)
 
-GitHub Actions автоматически собирает \`yukicompanion-1.7.1.jar\` и публикует готовый файл в разделе **Releases**.
+GitHub Actions автоматически собирает \`yukicompanion-1.7.2.jar\` и публикует готовый файл в разделе **Releases**.
 
 ## Управление в игре
 
@@ -2354,7 +2390,8 @@ GitHub Actions автоматически собирает \`yukicompanion-1.7.1
   "compatibilityLevel": "JAVA_17",
   "client": [
     "KeyboardInputMixin",
-    "BipedEntityModelMixin"
+    "BipedEntityModelMixin",
+    "HeldItemRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
@@ -2367,7 +2404,10 @@ GitHub Actions автоматически собирает \`yukicompanion-1.7.1
       language: 'java',
       content: `package com.yukicompanion.mixin;
 
+import com.yukicompanion.YukiCompanionMod;
 import com.yukicompanion.entity.YukiEntity;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.input.Input;
 import net.minecraft.client.input.KeyboardInput;
@@ -2377,16 +2417,31 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Freezes player WASD/jump/sneak movement during an active hug while keeping head turning 100% free.
+ * Freezes player movement during an active hug (keeping head turning 100% free)
+ * and sends a stop packet whenever the player presses Shift during any looping interaction.
  */
 @Mixin(KeyboardInput.class)
 public abstract class KeyboardInputMixin {
+    private boolean yukicompanion$stopSent = false;
+
     @Inject(method = "tick", at = @At("TAIL"))
-    private void yukicompanion$freezeDuringHug(boolean slowDown, float slowDownFactor, CallbackInfo ci) {
+    private void yukicompanion$handleInteractionInput(boolean slowDown, float slowDownFactor, CallbackInfo ci) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null) return;
         YukiEntity active = YukiEntity.findActiveInteractionFor(client.player);
-        if (active != null && active.getInteractMode() == YukiEntity.INTERACT_HUG) {
+        if (active == null) {
+            yukicompanion$stopSent = false;
+            return;
+        }
+        if (client.options.sneakKey.isPressed()) {
+            if (!yukicompanion$stopSent) {
+                yukicompanion$stopSent = true;
+                ClientPlayNetworking.send(YukiCompanionMod.STOP_INTERACTION_PACKET, PacketByteBufs.empty());
+            }
+        } else {
+            yukicompanion$stopSent = false;
+        }
+        if (active.getInteractMode() == YukiEntity.INTERACT_HUG) {
             Input self = (Input) (Object) this;
             self.movementForward = 0.0F;
             self.movementSideways = 0.0F;
@@ -2420,7 +2475,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Poses the player's arms and torso in third-person view during Hug, Headpat, and Spank interactions.
+ * Loops the player's arms and torso in third-person view during Hug, Headpat, Spank, and Squeeze.
  * Runs right before PlayerEntityModel copies arm transforms to outer sleeve layers.
  */
 @Mixin(BipedEntityModel.class)
@@ -2441,36 +2496,182 @@ public abstract class BipedEntityModelMixin<T extends LivingEntity> {
         int ticks = companion.getInteractTicks();
         if (ticks <= 0) return;
 
+        float ramp = MathHelper.clamp((float) ticks / 8.0F, 0.0F, 1.0F);
         if (mode == YukiEntity.INTERACT_HUG) {
-            float u = 1.0F - (float) ticks / 55.0F;
-            float fade = MathHelper.clamp(u / 0.18F, 0.0F, 1.0F) * MathHelper.clamp((1.0F - u) / 0.22F, 0.0F, 1.0F);
-            this.body.pitch = MathHelper.lerp(fade, this.body.pitch, 0.14F);
-            this.rightArm.pitch = MathHelper.lerp(fade, this.rightArm.pitch, -1.32F);
-            this.rightArm.yaw = MathHelper.lerp(fade, this.rightArm.yaw, -0.44F);
-            this.rightArm.roll = MathHelper.lerp(fade, this.rightArm.roll, 0.08F);
-            this.leftArm.pitch = MathHelper.lerp(fade, this.leftArm.pitch, -1.32F);
-            this.leftArm.yaw = MathHelper.lerp(fade, this.leftArm.yaw, 0.44F);
-            this.leftArm.roll = MathHelper.lerp(fade, this.leftArm.roll, -0.08F);
+            float squeeze = 0.5F + 0.5F * MathHelper.sin(animationProgress * 0.22F);
+            this.body.pitch = MathHelper.lerp(ramp, this.body.pitch, 0.14F + squeeze * 0.04F);
+            this.rightArm.pitch = MathHelper.lerp(ramp, this.rightArm.pitch, -1.32F - squeeze * 0.08F);
+            this.rightArm.yaw = MathHelper.lerp(ramp, this.rightArm.yaw, -0.44F - squeeze * 0.06F);
+            this.rightArm.roll = MathHelper.lerp(ramp, this.rightArm.roll, 0.08F);
+            this.leftArm.pitch = MathHelper.lerp(ramp, this.leftArm.pitch, -1.32F - squeeze * 0.08F);
+            this.leftArm.yaw = MathHelper.lerp(ramp, this.leftArm.yaw, 0.44F + squeeze * 0.06F);
+            this.leftArm.roll = MathHelper.lerp(ramp, this.leftArm.roll, -0.08F);
         } else if (mode == YukiEntity.INTERACT_HEADPAT) {
-            float u = 1.0F - (float) ticks / 60.0F;
-            float fade = MathHelper.clamp(u / 0.14F, 0.0F, 1.0F) * MathHelper.clamp((1.0F - u) / 0.20F, 0.0F, 1.0F);
-            float pat = MathHelper.sin(animationProgress * 0.65F);
-            this.body.pitch = MathHelper.lerp(fade, this.body.pitch, 0.08F);
-            this.rightArm.pitch = MathHelper.lerp(fade, this.rightArm.pitch, -1.85F + pat * 0.14F);
-            this.rightArm.yaw = MathHelper.lerp(fade, this.rightArm.yaw, -0.18F + pat * 0.08F);
-            this.rightArm.roll = MathHelper.lerp(fade, this.rightArm.roll, -0.06F);
+            float pat = MathHelper.sin(animationProgress * 0.55F);
+            this.body.pitch = MathHelper.lerp(ramp, this.body.pitch, 0.08F);
+            this.rightArm.pitch = MathHelper.lerp(ramp, this.rightArm.pitch, -1.85F + pat * 0.16F);
+            this.rightArm.yaw = MathHelper.lerp(ramp, this.rightArm.yaw, -0.18F + pat * 0.10F);
+            this.rightArm.roll = MathHelper.lerp(ramp, this.rightArm.roll, -0.06F);
         } else if (mode == YukiEntity.INTERACT_SPANK) {
-            float u = 1.0F - (float) ticks / 42.0F;
-            float env = MathHelper.clamp(u / 0.14F, 0.0F, 1.0F) * MathHelper.clamp((1.0F - u) / 0.24F, 0.0F, 1.0F);
-            // Crisp windup (0..0.24) -> forward tap (0.26..0.46) -> settle back
-            float strike = u < 0.24F
-                    ? -MathHelper.sin((u / 0.24F) * (float) Math.PI * 0.5F) * 0.55F
-                    : MathHelper.sin(MathHelper.clamp((u - 0.24F) / 0.28F, 0.0F, 1.0F) * (float) Math.PI);
-            this.body.pitch = MathHelper.lerp(env, this.body.pitch, 0.14F * Math.max(0.0F, strike));
-            this.rightArm.pitch = MathHelper.lerp(env, this.rightArm.pitch, -0.68F - strike * 0.52F);
-            this.rightArm.yaw = MathHelper.lerp(env, this.rightArm.yaw, -0.22F);
-            this.rightArm.roll = MathHelper.lerp(env, this.rightArm.roll, 0.16F * strike);
+            float u = (float) ((ticks - 1) % 36) / 36.0F;
+            float strike = u < 0.28F
+                    ? -MathHelper.sin((u / 0.28F) * (float) Math.PI * 0.5F) * 0.58F
+                    : MathHelper.sin(MathHelper.clamp((u - 0.28F) / 0.30F, 0.0F, 1.0F) * (float) Math.PI);
+            this.body.pitch = MathHelper.lerp(ramp, this.body.pitch, 0.14F * Math.max(0.0F, strike));
+            this.rightArm.pitch = MathHelper.lerp(ramp, this.rightArm.pitch, -0.68F - strike * 0.54F);
+            this.rightArm.yaw = MathHelper.lerp(ramp, this.rightArm.yaw, -0.22F);
+            this.rightArm.roll = MathHelper.lerp(ramp, this.rightArm.roll, 0.18F * strike);
+        } else if (mode == YukiEntity.INTERACT_SQUEEZE) {
+            float sqL = MathHelper.sin(animationProgress * 0.58F);
+            float sqR = MathHelper.sin(animationProgress * 0.58F + (float) Math.PI * 0.85F);
+            this.body.pitch = MathHelper.lerp(ramp, this.body.pitch, 0.10F);
+            this.rightArm.pitch = MathHelper.lerp(ramp, this.rightArm.pitch, -1.24F - sqR * 0.12F);
+            this.rightArm.yaw = MathHelper.lerp(ramp, this.rightArm.yaw, -0.26F - sqR * 0.08F);
+            this.rightArm.roll = MathHelper.lerp(ramp, this.rightArm.roll, -0.10F + sqR * 0.12F);
+            this.leftArm.pitch = MathHelper.lerp(ramp, this.leftArm.pitch, -1.24F - sqL * 0.12F);
+            this.leftArm.yaw = MathHelper.lerp(ramp, this.leftArm.yaw, 0.26F + sqL * 0.08F);
+            this.leftArm.roll = MathHelper.lerp(ramp, this.leftArm.roll, 0.10F - sqL * 0.12F);
         }
+    }
+}
+`,
+    },
+    {
+      path: 'src/main/java/com/yukicompanion/mixin/HeldItemRendererMixin.java',
+      language: 'java',
+      content: `package com.yukicompanion.mixin;
+
+import com.yukicompanion.entity.YukiEntity;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.item.HeldItemRenderer;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.Arm;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.RotationAxis;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/**
+ * Renders animated player arms in first-person view for all 4 looping interactions:
+ * Hug (both arms embracing), Headpat (right hand patting), Spank (right hand playful tap),
+ * and Squeeze (both hands reaching playfully in alternating rhythm).
+ */
+@Mixin(HeldItemRenderer.class)
+public abstract class HeldItemRendererMixin {
+    @Shadow
+    private void renderArmHoldingItem(MatrixStack matrices, VertexConsumerProvider vertexConsumers,
+                                      int light, float equipProgress, float swingProgress, Arm arm) {
+        throw new AssertionError();
+    }
+
+    @Inject(method = "renderFirstPersonItem", at = @At("HEAD"), cancellable = true)
+    private void yukicompanion$renderInteractionArms(AbstractClientPlayerEntity player, float tickDelta, float pitch,
+                                                     Hand hand, float swingProgress, ItemStack item,
+                                                     float equipProgress, MatrixStack matrices,
+                                                     VertexConsumerProvider vertexConsumers, int light,
+                                                     CallbackInfo ci) {
+        YukiEntity companion = YukiEntity.findActiveInteractionFor(player);
+        if (companion == null) return;
+
+        // Draw custom arms once on MAIN_HAND and suppress distracting offhand item while interacting
+        if (hand == Hand.OFF_HAND) {
+            ci.cancel();
+            return;
+        }
+
+        int mode = companion.getInteractMode();
+        float t = (float) companion.getInteractTicks() + tickDelta;
+        float ramp = MathHelper.clamp(t / 6.0F, 0.0F, 1.0F);
+
+        if (mode == YukiEntity.INTERACT_HUG) {
+            float breathe = MathHelper.sin(t * 0.22F);
+            // Right arm wrapping inward
+            matrices.push();
+            matrices.translate(
+                    MathHelper.lerp(ramp, 0.20F, -0.20F - breathe * 0.025F),
+                    MathHelper.lerp(ramp, -0.28F, -0.02F + breathe * 0.020F),
+                    MathHelper.lerp(ramp, 0.10F, -0.14F));
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(26.0F * ramp));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(10.0F * ramp));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(12.0F * ramp));
+            this.renderArmHoldingItem(matrices, vertexConsumers, light, 0.0F, 0.0F, Arm.RIGHT);
+            matrices.pop();
+
+            // Left arm wrapping inward
+            matrices.push();
+            matrices.translate(
+                    MathHelper.lerp(ramp, -0.20F, 0.20F + breathe * 0.025F),
+                    MathHelper.lerp(ramp, -0.28F, -0.02F + breathe * 0.020F),
+                    MathHelper.lerp(ramp, 0.10F, -0.14F));
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-26.0F * ramp));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(10.0F * ramp));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-12.0F * ramp));
+            this.renderArmHoldingItem(matrices, vertexConsumers, light, 0.0F, 0.0F, Arm.LEFT);
+            matrices.pop();
+        } else if (mode == YukiEntity.INTERACT_HEADPAT) {
+            float pat = MathHelper.sin(t * 0.55F);
+            float sweep = MathHelper.sin(t * 0.28F);
+            matrices.push();
+            matrices.translate(
+                    -0.16F + sweep * 0.07F,
+                    0.22F + pat * 0.045F,
+                    -0.22F - Math.abs(pat) * 0.03F);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(18.0F * ramp));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((-20.0F + pat * 10.0F) * ramp));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(22.0F * ramp));
+            this.renderArmHoldingItem(matrices, vertexConsumers, light, 0.0F, 0.0F, Arm.RIGHT);
+            matrices.pop();
+        } else if (mode == YukiEntity.INTERACT_SPANK) {
+            float u = ((t - 1.0F) % 36.0F + 36.0F) % 36.0F / 36.0F;
+            float strike = u < 0.28F
+                    ? -MathHelper.sin((u / 0.28F) * (float) Math.PI * 0.5F) * 0.65F
+                    : MathHelper.sin(MathHelper.clamp((u - 0.28F) / 0.30F, 0.0F, 1.0F) * (float) Math.PI);
+            float fwd = Math.max(0.0F, strike);
+            matrices.push();
+            matrices.translate(
+                    -0.08F + strike * 0.06F,
+                    -0.02F - strike * 0.09F,
+                    -0.10F - fwd * 0.26F);
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((-12.0F - strike * 28.0F) * ramp));
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(16.0F * ramp));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((8.0F + strike * 22.0F) * ramp));
+            this.renderArmHoldingItem(matrices, vertexConsumers, light, 0.0F, 0.0F, Arm.RIGHT);
+            matrices.pop();
+        } else if (mode == YukiEntity.INTERACT_SQUEEZE) {
+            float sqR = MathHelper.sin(t * 0.58F + (float) Math.PI * 0.85F);
+            float sqL = MathHelper.sin(t * 0.58F);
+            // Right hand reaching forward
+            matrices.push();
+            matrices.translate(
+                    -0.17F - sqR * 0.025F,
+                    0.02F + sqR * 0.032F,
+                    -0.22F - (0.5F + 0.5F * sqR) * 0.075F);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(18.0F * ramp));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((-6.0F + sqR * 8.0F) * ramp));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((8.0F + sqR * 12.0F) * ramp));
+            this.renderArmHoldingItem(matrices, vertexConsumers, light, 0.0F, 0.0F, Arm.RIGHT);
+            matrices.pop();
+
+            // Left hand reaching forward
+            matrices.push();
+            matrices.translate(
+                    0.17F + sqL * 0.025F,
+                    0.02F + sqL * 0.032F,
+                    -0.22F - (0.5F + 0.5F * sqL) * 0.075F);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-18.0F * ramp));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((-6.0F + sqL * 8.0F) * ramp));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((-8.0F - sqL * 12.0F) * ramp));
+            this.renderArmHoldingItem(matrices, vertexConsumers, light, 0.0F, 0.0F, Arm.LEFT);
+            matrices.pop();
+        }
+
+        ci.cancel();
     }
 }
 `,
@@ -2818,12 +3019,15 @@ import com.yukicompanion.registry.ModEntities;
 import com.yukicompanion.registry.ModItems;
 import com.yukicompanion.registry.ModScreenHandlers;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class YukiCompanionMod implements ModInitializer {
     public static final String MOD_ID = "yukicompanion";
+    public static final Identifier STOP_INTERACTION_PACKET = new Identifier(MOD_ID, "stop_interaction");
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     @Override
@@ -2836,7 +3040,14 @@ public class YukiCompanionMod implements ModInitializer {
         FabricDefaultAttributeRegistry.register(ModEntities.SARA, YukiEntity.createYukiAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.HANA, YukiEntity.createYukiAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.LUNA, YukiEntity.createYukiAttributes());
-        LOGGER.info("Yuki Companion v1.7.1 initialized for Minecraft 1.20.1 (Yuki + Sarah + Hana + Luna + Wardrobe + Home Hammer)");
+        ServerPlayNetworking.registerGlobalReceiver(STOP_INTERACTION_PACKET, (server, player, handler, buf, responseSender) ->
+                server.execute(() -> {
+                    YukiEntity active = YukiEntity.findActiveInteractionFor(player);
+                    if (active != null) {
+                        active.clearInteraction();
+                    }
+                }));
+        LOGGER.info("Yuki Companion v1.7.2 initialized for Minecraft 1.20.1 (Yuki + Sarah + Hana + Luna + 1st/3rd-Person Looping Interactions)");
     }
 }
 `,

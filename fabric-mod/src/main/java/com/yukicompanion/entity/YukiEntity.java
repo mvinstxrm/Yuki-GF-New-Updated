@@ -94,6 +94,7 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
     public static final int INTERACT_HUG = 1;
     public static final int INTERACT_HEADPAT = 2;
     public static final int INTERACT_SPANK = 3;
+    public static final int INTERACT_SQUEEZE = 4;
 
     public static final int GATHER_NONE = 0;
     public static final int GATHER_FOOD = 1;
@@ -203,6 +204,7 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
     private UUID pendingInteractPlayer = null;
     private int headpatCooldown = 0;
     private int spankCooldown = 0;
+    private int squeezeCooldown = 0;
     private boolean spankImpactDone = false;
     private boolean clientWasGathering = false;
     private int togetherSubTicks = 0;
@@ -1020,6 +1022,10 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
         queueInteraction(player, INTERACT_SPANK);
     }
 
+    public void requestSqueeze(PlayerEntity player) {
+        queueInteraction(player, INTERACT_SQUEEZE);
+    }
+
     private void startHugNow(PlayerEntity player) {
         startInteractionNow(player, INTERACT_HUG);
     }
@@ -1050,7 +1056,7 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
         this.dataTracker.set(INTERACT_PLAYER, Optional.of(player.getUuid()));
 
         if (mode == INTERACT_HUG) {
-            // Pull gently right in front of the player so 3rd-person hug arms connect cleanly
+            // Pull gently right in front of the player so 1st/3rd-person hug arms connect cleanly
             double dist = Math.hypot(dx, dz);
             if (dist > 0.05D && dist > 0.85D) {
                 double standX = player.getX() - (dx / dist) * 0.72D;
@@ -1058,10 +1064,10 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
                 this.refreshPositionAndAngles(standX, this.getY(), standZ, this.getYaw(), this.getPitch());
             }
             faceYawTowards(player.getX() - this.getX(), player.getZ() - this.getZ());
-            this.dataTracker.set(HUG_TICKS, 55);
-            this.dataTracker.set(INTERACT_TICKS, 55);
+            this.dataTracker.set(HUG_TICKS, 1);
+            this.dataTracker.set(INTERACT_TICKS, 1);
             this.dataTracker.set(MOOD, 1);
-            this.setTemporaryExpression(EXPR_SHY, 70);
+            this.setTemporaryExpression(EXPR_SHY, 80);
             this.spawnHeartParticles();
             if (player instanceof ServerPlayerEntity sp) {
                 YukiAdvancements.grant(sp, "root");
@@ -1074,6 +1080,7 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
             } else {
                 this.dataTracker.set(LAST_REPLY, "Ещё обнимашки? Я не против.");
             }
+            player.sendMessage(Text.literal("Обнимашки · нажми Shift, чтобы отпустить"), true);
         } else if (mode == INTERACT_HEADPAT) {
             double dist = Math.hypot(dx, dz);
             if (dist > 0.05D && dist > 1.25D) {
@@ -1083,11 +1090,10 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
             }
             faceYawTowards(player.getX() - this.getX(), player.getZ() - this.getZ());
             this.dataTracker.set(HUG_TICKS, 0);
-            this.dataTracker.set(INTERACT_TICKS, 60);
+            this.dataTracker.set(INTERACT_TICKS, 1);
             this.dataTracker.set(MOOD, 1);
-            this.setTemporaryExpression(EXPR_HAPPY, 68);
+            this.setTemporaryExpression(EXPR_HAPPY, 80);
             this.spawnHeartParticles();
-            player.swingHand(Hand.MAIN_HAND, true);
             if (this.headpatCooldown == 0) {
                 addRelationshipPoints(10);
                 this.headpatCooldown = 900;
@@ -1095,8 +1101,9 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
             } else {
                 this.dataTracker.set(LAST_REPLY, "Хе-хе, ещё чуть-чуть...");
             }
+            player.sendMessage(Text.literal("Гладишь по голове · нажми Shift, чтобы остановиться"), true);
         } else if (mode == INTERACT_SPANK) {
-            // Turn her back toward the player for the playful tap!
+            // Turn her back toward the player for the playful looping tap!
             double dist = Math.hypot(dx, dz);
             if (dist > 0.05D && dist > 1.15D) {
                 double standX = player.getX() - (dx / dist) * 0.85D;
@@ -1105,10 +1112,9 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
             }
             faceYawTowards(-(player.getX() - this.getX()), -(player.getZ() - this.getZ()));
             this.dataTracker.set(HUG_TICKS, 0);
-            this.dataTracker.set(INTERACT_TICKS, 42);
+            this.dataTracker.set(INTERACT_TICKS, 1);
             this.dataTracker.set(MOOD, 2);
-            this.setTemporaryExpression(EXPR_SHY, 65);
-            player.swingHand(Hand.MAIN_HAND, true);
+            this.setTemporaryExpression(EXPR_SHY, 80);
             if (this.spankCooldown == 0) {
                 addRelationshipPoints(4);
                 this.spankCooldown = 1200;
@@ -1116,6 +1122,29 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
             } else {
                 this.dataTracker.set(LAST_REPLY, "Э-эй, хватит дразниться!");
             }
+            player.sendMessage(Text.literal("Шлёп-шлёп · нажми Shift, чтобы остановиться"), true);
+        } else if (mode == INTERACT_SQUEEZE) {
+            // Playful looping anime giggle/blush interaction facing the player
+            double dist = Math.hypot(dx, dz);
+            if (dist > 0.05D && dist > 1.05D) {
+                double standX = player.getX() - (dx / dist) * 0.80D;
+                double standZ = player.getZ() - (dz / dist) * 0.80D;
+                this.refreshPositionAndAngles(standX, this.getY(), standZ, this.getYaw(), this.getPitch());
+            }
+            faceYawTowards(player.getX() - this.getX(), player.getZ() - this.getZ());
+            this.dataTracker.set(HUG_TICKS, 0);
+            this.dataTracker.set(INTERACT_TICKS, 1);
+            this.dataTracker.set(MOOD, 2);
+            this.setTemporaryExpression(EXPR_SHY, 80);
+            this.spawnHeartParticles();
+            if (this.squeezeCooldown == 0) {
+                addRelationshipPoints(6);
+                this.squeezeCooldown = 1000;
+                this.dataTracker.set(LAST_REPLY, "Хе-хе-хе! Щ-щекотно же, дурачок~!");
+            } else {
+                this.dataTracker.set(LAST_REPLY, "Ай-яй, перестань... хи-хи!");
+            }
+            player.sendMessage(Text.literal("Жмякаешь · нажми Shift, чтобы остановиться"), true);
         }
     }
 
@@ -1498,6 +1527,7 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
         if (this.hugCooldown > 0) this.hugCooldown--;
         if (this.headpatCooldown > 0) this.headpatCooldown--;
         if (this.spankCooldown > 0) this.spankCooldown--;
+        if (this.squeezeCooldown > 0) this.squeezeCooldown--;
         if (this.greetCooldown > 0) this.greetCooldown--;
 
         for (int i = 0; i < 6; i++) {
@@ -1513,21 +1543,30 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
         }
 
         int ht = this.dataTracker.get(HUG_TICKS);
-        if (ht > 0) this.dataTracker.set(HUG_TICKS, ht - 1);
+        if (ht > 0 && this.dataTracker.get(INTERACT_MODE) != INTERACT_HUG) {
+            this.dataTracker.set(HUG_TICKS, ht - 1);
+        }
 
         int im = this.dataTracker.get(INTERACT_MODE);
         int itk = this.dataTracker.get(INTERACT_TICKS);
         if (im != INTERACT_NONE && itk > 0) {
             UUID pid = getInteractPlayerUuid();
             PlayerEntity actor = pid != null ? this.getWorld().getPlayerByUuid(pid) : null;
-            if (actor == null || !actor.isAlive() || this.squaredDistanceTo(actor) > 25.0D) {
+            if (actor == null || !actor.isAlive() || actor.isSneaking() || this.squaredDistanceTo(actor) > 20.0D) {
                 clearInteraction();
             } else {
                 this.navigation.stop();
                 double adx = actor.getX() - this.getX();
                 double adz = actor.getZ() - this.getZ();
+                // Keep looping smoothly until player presses Shift!
+                int nextItk = (itk >= 100000) ? 1 : (itk + 1);
                 if (im == INTERACT_HUG) {
                     faceYawTowards(adx, adz);
+                    this.dataTracker.set(HUG_TICKS, nextItk);
+                    this.setTemporaryExpression(EXPR_SHY, 45);
+                    if (itk % 34 == 18 && this.getWorld() instanceof ServerWorld sw) {
+                        sw.spawnParticles(ParticleTypes.HEART, this.getX(), this.getY() + 1.68D, this.getZ(), 1, 0.18D, 0.10D, 0.18D, 0.01D);
+                    }
                     // Freeze player horizontal & jump velocity while leaving head turning completely free
                     Vec3d pv = actor.getVelocity();
                     if (Math.abs(pv.x) > 0.004D || Math.abs(pv.z) > 0.004D || pv.y > 0.05D) {
@@ -1536,27 +1575,34 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
                     }
                 } else if (im == INTERACT_HEADPAT) {
                     faceYawTowards(adx, adz);
-                    if (itk % 18 == 10 && this.getWorld() instanceof ServerWorld sw) {
+                    this.setTemporaryExpression(EXPR_HAPPY, 45);
+                    if (itk % 24 == 12 && this.getWorld() instanceof ServerWorld sw) {
                         sw.spawnParticles(ParticleTypes.HEART, this.getX(), this.getY() + 1.85D, this.getZ(), 1, 0.14D, 0.08D, 0.14D, 0.01D);
                     }
                 } else if (im == INTERACT_SPANK) {
                     faceYawTowards(-adx, -adz);
-                    if (!this.spankImpactDone && itk <= 30) {
-                        this.spankImpactDone = true;
+                    this.setTemporaryExpression(EXPR_SHY, 45);
+                    int phase = (itk - 1) % 36;
+                    if (phase == 12) {
                         this.getWorld().playSound(null, this.getBlockPos(),
-                                SoundEvents.BLOCK_WOOL_HIT, SoundCategory.PLAYERS, 0.75F, 1.35F);
-                        this.addVelocity(0.0D, 0.14D, 0.0D);
+                                SoundEvents.BLOCK_WOOL_HIT, SoundCategory.PLAYERS, 0.72F, 1.32F + this.random.nextFloat() * 0.12F);
+                        this.addVelocity(0.0D, 0.12D, 0.0D);
                         this.velocityModified = true;
                         if (this.getWorld() instanceof ServerWorld sw) {
-                            sw.spawnParticles(ParticleTypes.HEART, this.getX(), this.getY() + 1.1D, this.getZ(), 2, 0.18D, 0.12D, 0.18D, 0.02D);
+                            sw.spawnParticles(ParticleTypes.HEART, this.getX(), this.getY() + 1.1D, this.getZ(), 1, 0.18D, 0.12D, 0.18D, 0.02D);
                         }
                     }
+                } else if (im == INTERACT_SQUEEZE) {
+                    faceYawTowards(adx, adz);
+                    // Alternate shy blush and playful happy laugh!
+                    int expr = ((itk / 20) % 2 == 0) ? EXPR_SHY : EXPR_HAPPY;
+                    this.setTemporaryExpression(expr, 30);
+                    if (itk % 22 == 8 && this.getWorld() instanceof ServerWorld sw) {
+                        sw.spawnParticles(ParticleTypes.NOTE, this.getX(), this.getY() + 1.78D, this.getZ(), 1, 0.18D, 0.10D, 0.18D, 0.15D);
+                        sw.spawnParticles(ParticleTypes.HEART, this.getX(), this.getY() + 1.62D, this.getZ(), 1, 0.16D, 0.08D, 0.16D, 0.01D);
+                    }
                 }
-                int nextItk = itk - 1;
                 this.dataTracker.set(INTERACT_TICKS, nextItk);
-                if (nextItk <= 0) {
-                    clearInteraction();
-                }
             }
         } else if (im != INTERACT_NONE && itk <= 0) {
             clearInteraction();

@@ -147,7 +147,7 @@ export default function App() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'yuki-companion-fabric-1.20.1-v1.7.1.zip';
+      a.download = 'yuki-companion-fabric-1.20.1-v1.7.2.zip';
       document.body.appendChild(a);
       a.click();
       a.remove();

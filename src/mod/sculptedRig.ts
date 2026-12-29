@@ -2751,6 +2751,28 @@ export function buildSculptedYukiRig(
   );
   headBodyGroup.add(new THREE.Mesh(neckGeo, facetVMat(0.84)));
 
+  // Crisp voxel-style collarbone strips matching the Minecraft aesthetic
+  const clavMat = blockMat(PALETTE.skinLit, 0.84);
+  const clavShadowMat = blockMat(PALETTE.skinShade, 0.88);
+  for (const side of [-1, 1] as const) {
+    const clav = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(0.052, 0.008, 0.007)),
+      clavMat
+    );
+    clav.name = side > 0 ? 'collarbone_l' : 'collarbone_r';
+    clav.position.set(side * 0.043, -0.020, 0.046);
+    clav.rotation.set(0.06, -side * 0.28, -side * 0.10);
+    headBodyGroup.add(clav);
+
+    const clavLine = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(0.046, 0.004, 0.005)),
+      clavShadowMat
+    );
+    clavLine.position.set(side * 0.043, -0.025, 0.044);
+    clavLine.rotation.set(0.06, -side * 0.28, -side * 0.10);
+    headBodyGroup.add(clavLine);
+  }
+
   if (isSora || isLuna) {
     // Delicate satin ribbon choker + tiny crystal pendant (icy blue for Sarah, silver crescent amethyst for Luna)
     const chokerGroup = new THREE.Group();
@@ -2826,6 +2848,26 @@ export function buildSculptedYukiRig(
   faceQuad.position.set(0, headH / 2, headD / 2 + 0.0015);
   headBareGroup.add(faceQuad);
 
+  // Crisp voxel ears with flat inner-ear shading (Minecraft-style side silhouette)
+  const earOuterMat = blockMat(PALETTE.skin, 0.86);
+  const earInnerMat = blockMat(PALETTE.skinShade, 0.88);
+  for (const side of [-1, 1] as const) {
+    const ear = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(0.016, 0.044, 0.028)),
+      earOuterMat
+    );
+    ear.name = side > 0 ? 'ear_l' : 'ear_r';
+    ear.position.set(side * (headW / 2 + 0.007), 0.098, -0.006);
+    headBareGroup.add(ear);
+
+    const earInner = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(0.005, 0.024, 0.014)),
+      earInnerMat
+    );
+    earInner.position.set(side * (headW / 2 + 0.015), 0.097, -0.003);
+    headBareGroup.add(earInner);
+  }
+
   registerPart('head', headBodyGroup, 0, 0.16, 0);
   registerPart('head', headBareGroup, 0, 0.18, 0.04);
 
@@ -2897,17 +2939,26 @@ export function buildSculptedYukiRig(
   backCrownStep.position.set(0, headH + 0.040, -headD / 2 - 0.044);
   hairGroup.add(backCrownStep);
 
-  // Crisp anime angel-ring hair gloss highlight band hugging upper crown curve
+  // Crisp voxel anime hair gloss highlight strips hugging upper crown
   const hairGlossMat = blockMat(PALETTE.hairTop, 0.44);
   for (const [gx, gz, gw, ry] of [
     [-0.084, 0.102, 0.072, -0.22],
     [ 0.000, 0.118, 0.088,  0.00],
     [ 0.084, 0.102, 0.072,  0.22],
   ] as [number, number, number, number][]) {
-    const glossSeg = new THREE.Mesh(trackGeo(buildBeveledBoxGeo(gw, 0.014, 0.020, 0.005, 1)), hairGlossMat);
+    const glossSeg = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(gw, 0.012, 0.018)), hairGlossMat);
     glossSeg.position.set(gx, headH + 0.064, gz);
-    glossSeg.rotation.set(0.32, ry, 0);
+    glossSeg.rotation.set(0.28, ry, 0);
     hairGroup.add(glossSeg);
+  }
+  for (const side of [-1, 1] as const) {
+    const sideGlint = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(0.016, 0.010, 0.072)),
+      hairGlossMat
+    );
+    sideGlint.position.set(side * 0.146, headH + 0.036, 0.018);
+    sideGlint.rotation.set(0.14, side * 0.24, -side * 0.28);
+    hairGroup.add(sideGlint);
   }
 
   const isLongHair = isSora || isLuna;
@@ -3480,7 +3531,7 @@ export function buildSculptedYukiRig(
     addAltSleeve('blazer', upperArm, 'up', 0.055, 0.230, -0.106);
     addAltSleeve('blazer', forearm, 'fore', 0.052, 0.238, -0.114, 0, true);
 
-    // Hand (part of bare arms!) — softened beveled palm & delicate sculpted thumb
+    // Hand (part of bare arms!) — crisp Minecraft-style voxel block hand (no separate fingers/nails)
     const hand = new THREE.Group();
     hand.position.set(0, -0.236, 0);
     forearm.add(hand);
@@ -3490,26 +3541,11 @@ export function buildSculptedYukiRig(
     hand.add(handMeshGroup);
 
     const palm = new THREE.Mesh(
-      trackGeo(buildBeveledBoxGeo(0.062, 0.074, 0.058, 0.012, 2)),
-      blockMat(PALETTE.skinLit, 0.82)
+      trackGeo(new THREE.BoxGeometry(0.062, 0.082, 0.056)),
+      blockMat(PALETTE.skinLit, 0.84)
     );
-    palm.position.set(0, -0.036, 0);
+    palm.position.set(0, -0.041, 0);
     handMeshGroup.add(palm);
-
-    const fingerTips = new THREE.Mesh(
-      trackGeo(buildBeveledBoxGeo(0.056, 0.026, 0.042, 0.009, 2)),
-      blockMat(PALETTE.skin, 0.83)
-    );
-    fingerTips.position.set(0, -0.068, 0.002);
-    handMeshGroup.add(fingerTips);
-
-    const thumb = new THREE.Mesh(
-      trackGeo(buildBeveledBoxGeo(0.022, 0.038, 0.022, 0.008, 2)),
-      blockMat(PALETTE.skin, 0.83)
-    );
-    thumb.position.set(-side * 0.027, -0.026, 0.022);
-    thumb.rotation.set(0.22, 0, side * 0.28);
-    handMeshGroup.add(thumb);
     registerPart('arms', handMeshGroup, side * 0.16, -0.06, -0.04);
 
     return { shoulder, upperArm, forearm, hand };

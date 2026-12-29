@@ -469,61 +469,65 @@ public class YukiEntityModel extends EntityModel<YukiEntity> implements ModelWit
             }
         }
 
-        // Warm hug animation
-        if (hugTicks > 0 && this.handSwingProgress <= 0.0F) {
-            float u = 1.0F - (float) hugTicks / 55.0F;
-            float fade = MathHelper.clamp(u / 0.20F, 0.0F, 1.0F) * MathHelper.clamp((1.0F - u) / 0.24F, 0.0F, 1.0F);
-            if (r.spineIdx >= 0) rotX[r.spineIdx] = MathHelper.lerp(fade, rotX[r.spineIdx], 0.14F);
+        // Warm looping hug animation (runs until player presses Shift)
+        if ((hugTicks > 0 || interactMode == YukiEntity.INTERACT_HUG) && this.handSwingProgress <= 0.0F) {
+            float t = (float) Math.max(1, interactMode == YukiEntity.INTERACT_HUG ? interactTicks : hugTicks);
+            float ramp = MathHelper.clamp(t / 10.0F, 0.0F, 1.0F);
+            float sway = MathHelper.sin(animationProgress * 0.14F);
+            float squeeze = 0.5F + 0.5F * MathHelper.sin(animationProgress * 0.22F);
+            if (r.spineIdx >= 0) {
+                rotX[r.spineIdx] = MathHelper.lerp(ramp, rotX[r.spineIdx], 0.14F + squeeze * 0.04F);
+                rotZ[r.spineIdx] += sway * 0.04F * ramp;
+            }
             if (r.headIdx >= 0) {
-                rotX[r.headIdx] = MathHelper.lerp(fade, rotX[r.headIdx], 0.08F);
-                rotZ[r.headIdx] -= 0.18F * fade;
+                rotX[r.headIdx] = MathHelper.lerp(ramp, rotX[r.headIdx], 0.09F + squeeze * 0.03F);
+                rotZ[r.headIdx] -= (0.18F + sway * 0.06F) * ramp;
             }
             if (r.leftUpperArmIdx >= 0) {
-                rotX[r.leftUpperArmIdx] = MathHelper.lerp(fade, rotX[r.leftUpperArmIdx], -1.38F);
-                rotY[r.leftUpperArmIdx] = MathHelper.lerp(fade, rotY[r.leftUpperArmIdx], -0.44F);
-                rotZ[r.leftUpperArmIdx] = MathHelper.lerp(fade, rotZ[r.leftUpperArmIdx], 0.14F);
+                rotX[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.leftUpperArmIdx], -1.38F - squeeze * 0.06F);
+                rotY[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotY[r.leftUpperArmIdx], -0.44F - squeeze * 0.05F);
+                rotZ[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.leftUpperArmIdx], 0.14F);
             }
             if (r.rightUpperArmIdx >= 0) {
-                rotX[r.rightUpperArmIdx] = MathHelper.lerp(fade, rotX[r.rightUpperArmIdx], -1.38F);
-                rotY[r.rightUpperArmIdx] = MathHelper.lerp(fade, rotY[r.rightUpperArmIdx], 0.44F);
-                rotZ[r.rightUpperArmIdx] = MathHelper.lerp(fade, rotZ[r.rightUpperArmIdx], -0.14F);
+                rotX[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.rightUpperArmIdx], -1.38F - squeeze * 0.06F);
+                rotY[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotY[r.rightUpperArmIdx], 0.44F + squeeze * 0.05F);
+                rotZ[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.rightUpperArmIdx], -0.14F);
             }
-            if (r.leftForearmIdx >= 0) rotX[r.leftForearmIdx] = MathHelper.lerp(fade, rotX[r.leftForearmIdx], -0.78F);
-            if (r.rightForearmIdx >= 0) rotX[r.rightForearmIdx] = MathHelper.lerp(fade, rotX[r.rightForearmIdx], -0.78F);
+            if (r.leftForearmIdx >= 0) rotX[r.leftForearmIdx] = MathHelper.lerp(ramp, rotX[r.leftForearmIdx], -0.78F - squeeze * 0.08F);
+            if (r.rightForearmIdx >= 0) rotX[r.rightForearmIdx] = MathHelper.lerp(ramp, rotX[r.rightForearmIdx], -0.78F - squeeze * 0.08F);
         }
 
-        // Cute headpat reaction (leaning happily into the player's hand)
+        // Cute looping headpat reaction (leaning happily into the player's hand)
         if (interactMode == YukiEntity.INTERACT_HEADPAT && interactTicks > 0 && this.handSwingProgress <= 0.0F) {
-            float u = 1.0F - (float) interactTicks / 60.0F;
-            float fade = MathHelper.clamp(u / 0.16F, 0.0F, 1.0F) * MathHelper.clamp((1.0F - u) / 0.20F, 0.0F, 1.0F);
-            float patOsc = MathHelper.sin(animationProgress * 0.65F);
-            if (r.spineIdx >= 0) rotX[r.spineIdx] = MathHelper.lerp(fade, rotX[r.spineIdx], 0.06F);
+            float ramp = MathHelper.clamp((float) interactTicks / 8.0F, 0.0F, 1.0F);
+            float patOsc = MathHelper.sin(animationProgress * 0.55F);
+            if (r.spineIdx >= 0) rotX[r.spineIdx] = MathHelper.lerp(ramp, rotX[r.spineIdx], 0.06F + patOsc * 0.025F);
             if (r.headIdx >= 0) {
-                rotX[r.headIdx] = MathHelper.lerp(fade, rotX[r.headIdx], 0.12F + patOsc * 0.06F);
-                rotZ[r.headIdx] += (0.14F * MathHelper.sin(animationProgress * 0.30F)) * fade;
+                rotX[r.headIdx] = MathHelper.lerp(ramp, rotX[r.headIdx], 0.12F + patOsc * 0.08F);
+                rotZ[r.headIdx] += (0.14F * MathHelper.sin(animationProgress * 0.24F)) * ramp;
             }
             if (r.leftUpperArmIdx >= 0) {
-                rotX[r.leftUpperArmIdx] = MathHelper.lerp(fade, rotX[r.leftUpperArmIdx], -0.45F);
-                rotZ[r.leftUpperArmIdx] = MathHelper.lerp(fade, rotZ[r.leftUpperArmIdx], 0.16F);
+                rotX[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.leftUpperArmIdx], -0.45F);
+                rotZ[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.leftUpperArmIdx], 0.16F);
             }
             if (r.rightUpperArmIdx >= 0) {
-                rotX[r.rightUpperArmIdx] = MathHelper.lerp(fade, rotX[r.rightUpperArmIdx], -0.45F);
-                rotZ[r.rightUpperArmIdx] = MathHelper.lerp(fade, rotZ[r.rightUpperArmIdx], -0.16F);
+                rotX[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.rightUpperArmIdx], -0.45F);
+                rotZ[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.rightUpperArmIdx], -0.16F);
             }
-            if (r.leftForearmIdx >= 0) rotX[r.leftForearmIdx] = MathHelper.lerp(fade, rotX[r.leftForearmIdx], -1.05F);
-            if (r.rightForearmIdx >= 0) rotX[r.rightForearmIdx] = MathHelper.lerp(fade, rotX[r.rightForearmIdx], -1.05F);
+            if (r.leftForearmIdx >= 0) rotX[r.leftForearmIdx] = MathHelper.lerp(ramp, rotX[r.leftForearmIdx], -1.05F);
+            if (r.rightForearmIdx >= 0) rotX[r.rightForearmIdx] = MathHelper.lerp(ramp, rotX[r.rightForearmIdx], -1.05F);
         }
 
-        // Playful spank reaction (back turned to player, surprised bounce + shy glance over shoulder)
+        // Playful looping spank reaction (36-tick cycle synced with sound & hop)
         if (interactMode == YukiEntity.INTERACT_SPANK && interactTicks > 0 && this.handSwingProgress <= 0.0F) {
-            float u = 1.0F - (float) interactTicks / 42.0F;
-            float fade = MathHelper.clamp(u / 0.14F, 0.0F, 1.0F) * MathHelper.clamp((1.0F - u) / 0.24F, 0.0F, 1.0F);
-            float react = u >= 0.26F ? MathHelper.clamp((u - 0.26F) / 0.14F, 0.0F, 1.0F) * MathHelper.clamp((1.0F - u) / 0.35F, 0.0F, 1.0F) : 0.0F;
+            float u = (float) ((interactTicks - 1) % 36) / 36.0F;
+            float ramp = MathHelper.clamp((float) interactTicks / 6.0F, 0.0F, 1.0F);
+            float react = u >= 0.30F ? MathHelper.clamp((u - 0.30F) / 0.12F, 0.0F, 1.0F) * MathHelper.clamp((1.0F - u) / 0.34F, 0.0F, 1.0F) : 0.0F;
             if (r.pelvisIdx >= 0) posY[r.pelvisIdx] += react * 0.025F;
-            if (r.spineIdx >= 0) rotX[r.spineIdx] = MathHelper.lerp(react, rotX[r.spineIdx], 0.20F);
+            if (r.spineIdx >= 0) rotX[r.spineIdx] = MathHelper.lerp(react, rotX[r.spineIdx], 0.22F);
             if (r.headIdx >= 0) {
-                rotY[r.headIdx] = MathHelper.lerp(fade, rotY[r.headIdx], -0.68F);
-                rotZ[r.headIdx] = MathHelper.lerp(fade, rotZ[r.headIdx], -0.10F);
+                rotY[r.headIdx] = MathHelper.lerp(ramp, rotY[r.headIdx], -0.72F);
+                rotZ[r.headIdx] = MathHelper.lerp(ramp, rotZ[r.headIdx], -0.12F);
                 rotX[r.headIdx] = MathHelper.lerp(react, rotX[r.headIdx], -0.06F);
             }
             if (r.leftUpperArmIdx >= 0) {
@@ -536,6 +540,38 @@ public class YukiEntityModel extends EntityModel<YukiEntity> implements ModelWit
             }
             if (r.leftForearmIdx >= 0) rotX[r.leftForearmIdx] = MathHelper.lerp(react, rotX[r.leftForearmIdx], -1.08F);
             if (r.rightForearmIdx >= 0) rotX[r.rightForearmIdx] = MathHelper.lerp(react, rotX[r.rightForearmIdx], -1.08F);
+        }
+
+        // Playful looping giggle & shy reaction ("Жмякать")
+        if (interactMode == YukiEntity.INTERACT_SQUEEZE && interactTicks > 0 && this.handSwingProgress <= 0.0F) {
+            float ramp = MathHelper.clamp((float) interactTicks / 8.0F, 0.0F, 1.0F);
+            float giggle = MathHelper.sin(animationProgress * 0.85F);
+            float sway = MathHelper.sin(animationProgress * 0.36F);
+            if (r.pelvisIdx >= 0) posY[r.pelvisIdx] += Math.abs(giggle) * 0.014F * ramp;
+            if (r.spineIdx >= 0) {
+                rotX[r.spineIdx] = MathHelper.lerp(ramp, rotX[r.spineIdx], 0.06F + giggle * 0.045F);
+                rotY[r.spineIdx] += sway * 0.12F * ramp;
+                rotZ[r.spineIdx] += sway * 0.06F * ramp;
+            }
+            if (r.headIdx >= 0) {
+                rotX[r.headIdx] = MathHelper.lerp(ramp, rotX[r.headIdx], 0.08F + giggle * 0.07F);
+                rotY[r.headIdx] += MathHelper.sin(animationProgress * 0.42F) * 0.18F * ramp;
+                rotZ[r.headIdx] += (0.12F + sway * 0.08F) * ramp;
+            }
+            if (r.leftShoulderIdx >= 0) rotZ[r.leftShoulderIdx] -= (0.08F + Math.abs(giggle) * 0.06F) * ramp;
+            if (r.rightShoulderIdx >= 0) rotZ[r.rightShoulderIdx] += (0.08F + Math.abs(giggle) * 0.06F) * ramp;
+            if (r.leftUpperArmIdx >= 0) {
+                rotX[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.leftUpperArmIdx], -0.82F - giggle * 0.08F);
+                rotY[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotY[r.leftUpperArmIdx], -0.32F);
+                rotZ[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.leftUpperArmIdx], 0.24F);
+            }
+            if (r.rightUpperArmIdx >= 0) {
+                rotX[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.rightUpperArmIdx], -0.82F + giggle * 0.08F);
+                rotY[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotY[r.rightUpperArmIdx], 0.32F);
+                rotZ[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.rightUpperArmIdx], -0.24F);
+            }
+            if (r.leftForearmIdx >= 0) rotX[r.leftForearmIdx] = MathHelper.lerp(ramp, rotX[r.leftForearmIdx], -1.05F);
+            if (r.rightForearmIdx >= 0) rotX[r.rightForearmIdx] = MathHelper.lerp(ramp, rotX[r.rightForearmIdx], -1.05F);
         }
 
         // Attack swing animation

@@ -215,7 +215,12 @@ public class YukiMenuScreen extends HandledScreen<YukiMenuScreenHandler> {
 
     private void drawActionsTab(DrawContext ctx, int ox, int oy, int mx, int my, YukiEntity yuki) {
         int mode = yuki.getActionMode();
-        String modeLabel = yuki.isSleepingInBed() || yuki.getBedMode() > 0
+        int im = yuki.getInteractMode();
+        String modeLabel = im == YukiEntity.INTERACT_HUG ? "Обнимаетесь (Shift — стоп)"
+                : im == YukiEntity.INTERACT_HEADPAT ? "Гладишь (Shift — стоп)"
+                : im == YukiEntity.INTERACT_SPANK ? "Шлёпаешь (Shift — стоп)"
+                : im == YukiEntity.INTERACT_SQUEEZE ? "Жмякаешь (Shift — стоп)"
+                : yuki.isSleepingInBed() || yuki.getBedMode() > 0
                 ? "Отдыхает на кровати"
                 : yuki.isGathering()
                 ? "Добывает: " + yuki.getGatherTypeName()
@@ -225,19 +230,20 @@ public class YukiMenuScreen extends HandledScreen<YukiMenuScreenHandler> {
                 : "Следует за тобой");
 
         // Status header card
-        drawBox(ctx, ox + 14, oy + 36, 220, 34, COL_BG_CARD, COL_BORDER_SOFT);
-        ctx.drawText(this.textRenderer, "Сейчас: " + modeLabel, ox + 22, oy + 42, COL_TEXT_MAIN, false);
+        drawBox(ctx, ox + 14, oy + 34, 220, 28, COL_BG_CARD, COL_BORDER_SOFT);
+        ctx.drawText(this.textRenderer, "Сейчас: " + modeLabel, ox + 21, oy + 39, COL_TEXT_MAIN, false);
         ctx.drawText(this.textRenderer, yuki.getMoodLabel() + " · " + yuki.getRelationshipTierName() + "  (повтор — свободно)",
-                ox + 22, oy + 55, COL_TEXT_DIM, false);
+                ox + 21, oy + 50, COL_TEXT_DIM, false);
 
-        // 2x3 Action & Interaction buttons
+        // Compact 2x4 Action & Interaction buttons
         int bw = 106;
-        int bh = 26;
+        int bh = 22;
         int bx1 = ox + 14;
         int bx2 = ox + 128;
-        int by1 = oy + 76;
-        int by2 = oy + 106;
-        int by3 = oy + 136;
+        int by1 = oy + 67;
+        int by2 = oy + 93;
+        int by3 = oy + 119;
+        int by4 = oy + 145;
 
         boolean isStay = (mode == YukiEntity.ACTION_STAY && !yuki.isGathering() && !yuki.isSleepingInBed());
         boolean isSit = (mode == YukiEntity.ACTION_SIT && !yuki.isGathering() && !yuki.isSleepingInBed());
@@ -264,31 +270,36 @@ public class YukiMenuScreen extends HandledScreen<YukiMenuScreenHandler> {
 
         drawStyledButton(ctx, bx2, by2, bw, bh, YukiMenuScreenHandler.BTN_ACTION_HUG,
                 "Обнимашки", mx, my,
-                COL_PINK_BG, 0xFF563248,
+                im == YukiEntity.INTERACT_HUG ? 0xFF563248 : COL_PINK_BG, 0xFF563248,
                 COL_PINK,
                 COL_TEXT_MAIN);
 
         drawStyledButton(ctx, bx1, by3, bw, bh, YukiMenuScreenHandler.BTN_ACTION_HEADPAT,
                 "Погладить", mx, my,
-                0xFF2D2845, 0xFF403864,
+                im == YukiEntity.INTERACT_HEADPAT ? 0xFF403864 : 0xFF2D2845, 0xFF403864,
                 COL_ACCENT,
                 COL_TEXT_MAIN);
 
         drawStyledButton(ctx, bx2, by3, bw, bh, YukiMenuScreenHandler.BTN_ACTION_SPANK,
                 "Шлёпнуть", mx, my,
-                0xFF462632, 0xFF5F3242,
+                im == YukiEntity.INTERACT_SPANK ? 0xFF5F3242 : 0xFF462632, 0xFF5F3242,
                 COL_PINK,
                 COL_TEXT_MAIN);
 
-        // Sleep on bed + Stockings quick toggle row
-        drawStyledButton(ctx, ox + 14, oy + 170, 106, 26, YukiMenuScreenHandler.BTN_ACTION_SLEEP,
+        drawStyledButton(ctx, bx1, by4, bw, bh, YukiMenuScreenHandler.BTN_ACTION_SQUEEZE,
+                "Жмякать", mx, my,
+                im == YukiEntity.INTERACT_SQUEEZE ? 0xFF6B2D4E : 0xFF4B213A, 0xFF6B2D4E,
+                COL_PINK,
+                COL_TEXT_MAIN);
+
+        drawStyledButton(ctx, bx2, by4, bw, bh, YukiMenuScreenHandler.BTN_ACTION_SLEEP,
                 isBed ? "Встать с кровати" : "Лечь спать", mx, my,
                 isBed ? COL_ACCENT_SOFT : COL_BG_CARD, COL_ACCENT_SOFT,
                 isBed ? COL_ACCENT : COL_BORDER_SOFT,
                 isBed ? COL_TEXT_MAIN : COL_TEXT_DIM);
 
         boolean stOn = yuki.areStockingsOn();
-        drawStyledButton(ctx, ox + 128, oy + 170, 106, 26, YukiMenuScreenHandler.BTN_TOGGLE_STOCKINGS,
+        drawStyledButton(ctx, ox + 14, oy + 174, 220, 22, YukiMenuScreenHandler.BTN_TOGGLE_STOCKINGS,
                 "Чулки: " + (stOn ? "Вкл" : "Выкл"), mx, my,
                 COL_BG_CARD, COL_ACCENT_SOFT, COL_BORDER_SOFT, COL_TEXT_DIM);
     }
