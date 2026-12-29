@@ -435,82 +435,82 @@ export function renderFaceTextureCanvas(expr: FaceExpressionId): HTMLCanvasEleme
   const ctx = canvas.getContext('2d')!;
   ctx.clearRect(0, 0, 64, 64);
 
-  // Sampled warm dusty-peach skin tones directly from the FRONT reference
-  const skinTopShade = '#b27a78';
-  const skinUpper = '#cb958f';
-  const skinBase = '#dfb0a8';
-  const skinMid = '#d19890';
-  const skinChin = '#c28681';
-  const lashDark = '#1a1520';
-  const lashSoft = '#2f2738';
-  const irisDeep = '#171422';
-  const irisUpper = '#292940';
-  const irisMid = '#464963';
-  const irisLow = '#6c728d';
-  const irisBounce = '#9ca2bc';
-  const scleraWhite = '#ede9f4';
-  const scleraTop = '#bdb4c9';
-  const scleraInner = '#d9d3e3';
-  const subtleMouth = 'rgba(128, 78, 84, 0.28)';
+  // Sampled pale cool rose-ivory skin & muted slate-navy eyes directly from FRONT reference
+  const skinTopShade = '#b4878b';
+  const skinUpper = '#cfa8a8';
+  const skinBase = '#e4c3c2';
+  const skinMid = '#d4acab';
+  const skinChin = '#c89fa0';
+  const lashDark = '#1d1823';
+  const lashSoft = '#383042';
+  const irisDeep = '#202130';
+  const irisUpper = '#33364b';
+  const irisMid = '#51566f';
+  const irisLow = '#747a96';
+  const irisBounce = '#abb2cb';
+  const scleraWhite = '#ede8f2';
+  const scleraTop = '#c2bacb';
+  const scleraInner = '#dbd5e3';
+  const subtleMouth = 'rgba(150, 98, 108, 0.28)';
 
   // Base vertical skin shading gradient matching soft Minecraft-anime face lighting
   const skinGrad = ctx.createLinearGradient(0, 0, 0, 64);
   skinGrad.addColorStop(0.0, skinTopShade);
   skinGrad.addColorStop(0.28, skinUpper);
   skinGrad.addColorStop(0.62, skinBase);
-  skinGrad.addColorStop(0.86, '#d9a49b');
+  skinGrad.addColorStop(0.86, '#ddb8b7');
   skinGrad.addColorStop(1.0, skinChin);
   ctx.fillStyle = skinGrad;
   ctx.fillRect(0, 0, 64, 64);
 
   // Crisp subtle side-cheek ambient occlusion framing the face beneath side hair locks
   const sideL = ctx.createLinearGradient(0, 0, 10, 0);
-  sideL.addColorStop(0, 'rgba(118, 72, 78, 0.42)');
-  sideL.addColorStop(1, 'rgba(118, 72, 78, 0)');
+  sideL.addColorStop(0, 'rgba(116, 78, 86, 0.36)');
+  sideL.addColorStop(1, 'rgba(116, 78, 86, 0)');
   ctx.fillStyle = sideL;
   ctx.fillRect(0, 0, 10, 64);
 
   const sideR = ctx.createLinearGradient(64, 0, 54, 0);
-  sideR.addColorStop(0, 'rgba(118, 72, 78, 0.42)');
-  sideR.addColorStop(1, 'rgba(118, 72, 78, 0)');
+  sideR.addColorStop(0, 'rgba(116, 78, 86, 0.36)');
+  sideR.addColorStop(1, 'rgba(116, 78, 86, 0)');
   ctx.fillStyle = sideR;
   ctx.fillRect(54, 0, 10, 64);
 
-  // Soft warm cheekbone light lift right beneath both eyes
+  // Soft pale rose-ivory cheekbone light lift right beneath both eyes
   for (const cx of [14, 50]) {
-    const gCheek = ctx.createRadialGradient(cx, 48, 1, cx, 48, 11);
-    gCheek.addColorStop(0, 'rgba(248, 222, 214, 0.26)');
-    gCheek.addColorStop(1, 'rgba(248, 222, 214, 0)');
+    const gCheek = ctx.createRadialGradient(cx, 49, 1, cx, 49, 11);
+    gCheek.addColorStop(0, 'rgba(250, 232, 232, 0.28)');
+    gCheek.addColorStop(1, 'rgba(250, 232, 232, 0)');
     ctx.fillStyle = gCheek;
-    ctx.fillRect(cx - 11, 38, 22, 20);
+    ctx.fillRect(cx - 11, 39, 22, 20);
   }
 
   const drawBangShadow = () => {
-    const g = ctx.createLinearGradient(0, 0, 0, 26);
-    g.addColorStop(0.0, 'rgba(92, 60, 70, 0.65)');
-    g.addColorStop(0.55, 'rgba(108, 72, 82, 0.34)');
-    g.addColorStop(1.0, 'rgba(108, 72, 82, 0)');
+    const g = ctx.createLinearGradient(0, 0, 0, 28);
+    g.addColorStop(0.0, 'rgba(84, 62, 74, 0.62)');
+    g.addColorStop(0.58, 'rgba(104, 78, 90, 0.32)');
+    g.addColorStop(1.0, 'rgba(104, 78, 90, 0)');
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 64, 26);
+    ctx.fillRect(0, 0, 64, 28);
 
     // Subtle stepped Blockbench shadow right under the signature center bang lock
-    ctx.fillStyle = 'rgba(98, 66, 76, 0.20)';
-    ctx.fillRect(27, 12, 10, 24);
-    ctx.fillStyle = 'rgba(98, 66, 76, 0.12)';
-    ctx.fillRect(29, 36, 6, 8);
+    ctx.fillStyle = 'rgba(92, 68, 80, 0.22)';
+    ctx.fillRect(27, 12, 10, 28);
+    ctx.fillStyle = 'rgba(92, 68, 80, 0.12)';
+    ctx.fillRect(29, 40, 6, 8);
   };
 
   const drawBlush = (alpha: number, intense = false) => {
     if (alpha <= 0) return;
-    const gradL = ctx.createRadialGradient(13, 49, 1, 13, 49, intense ? 11 : 9);
-    gradL.addColorStop(0, `rgba(216, 112, 124, ${alpha})`);
-    gradL.addColorStop(1, 'rgba(216, 112, 124, 0)');
+    const gradL = ctx.createRadialGradient(13, 50, 1, 13, 50, intense ? 11 : 8);
+    gradL.addColorStop(0, `rgba(218, 122, 134, ${alpha})`);
+    gradL.addColorStop(1, 'rgba(218, 122, 134, 0)');
     ctx.fillStyle = gradL;
     ctx.fillRect(0, 42, 24, 16);
 
-    const gradR = ctx.createRadialGradient(51, 49, 1, 51, 49, intense ? 11 : 9);
-    gradR.addColorStop(0, `rgba(216, 112, 124, ${alpha})`);
-    gradR.addColorStop(1, 'rgba(216, 112, 124, 0)');
+    const gradR = ctx.createRadialGradient(51, 50, 1, 51, 50, intense ? 11 : 8);
+    gradR.addColorStop(0, `rgba(218, 122, 134, ${alpha})`);
+    gradR.addColorStop(1, 'rgba(218, 122, 134, 0)');
     ctx.fillStyle = gradR;
     ctx.fillRect(40, 42, 24, 16);
 
@@ -524,16 +524,16 @@ export function renderFaceTextureCanvas(expr: FaceExpressionId): HTMLCanvasEleme
   };
 
   const drawSubtleNose = () => {
-    // Ultra-delicate cool peach-taupe pixel suggestion between lower eyes
-    ctx.fillStyle = 'rgba(156, 108, 106, 0.18)';
-    ctx.fillRect(31, 45, 2, 2);
+    // Ultra-delicate cool rose-taupe pixel suggestion between lower eyes
+    ctx.fillStyle = 'rgba(156, 116, 120, 0.16)';
+    ctx.fillRect(31, 47, 2, 2);
   };
 
   /**
-   * 1:1 traced reference Minecraft-anime eye (18px wide x 19px tall).
-   * Outer side displays crisp pale sclera; rectangular slate-indigo iris sits inward
-   * with rich multi-stop vertical gradient, subtle upper pupil block, lower cool glow,
-   * tiny natural specular catchlight, and thick crisp charcoal upper lash bar.
+   * 1:1 traced reference Minecraft-anime eye (19px wide x 17px tall).
+   * Clean straight horizontal upper lash bar with zero outer wing flicks,
+   * pale outer sclera, rectangular slate-indigo iris tucked inward,
+   * deeper upper pupil block, and calm pale lavender-ivory lower rim.
    */
   const drawTracedEye = (
     ex: number,
@@ -546,20 +546,18 @@ export function renderFaceTextureCanvas(expr: FaceExpressionId): HTMLCanvasEleme
     const wide = opts?.wide ?? false;
     const sleepy = opts?.sleepy ?? false;
     const spark = opts?.spark ?? false;
-    const w = 18;
+    const w = 19;
 
-    // 1. Sclera base with upper eyelid shadow band
+    // 1. Sclera base with clean upper eyelid shadow band
     ctx.fillStyle = scleraWhite;
     ctx.fillRect(ex, ey + 2, w, Math.max(4, h - 2));
-    // Soft top lid shadow across sclera
     ctx.fillStyle = scleraTop;
-    ctx.fillRect(ex, ey + 2, w, Math.min(5, Math.max(3, Math.floor(h * 0.28))));
-    // Subtle inner/outer vertical sclera edge fade for organic MC depth
+    ctx.fillRect(ex, ey + 2, w, Math.min(4, Math.max(2, Math.floor(h * 0.25))));
     ctx.fillStyle = scleraInner;
     ctx.fillRect(isLeft ? ex : ex + w - 2, ey + 4, 2, Math.max(2, h - 5));
 
-    // 2. Rectangular slate-navy iris tucked inward (matches reference gap!)
-    const irisW = 12;
+    // 2. Rectangular muted slate-navy iris tucked inward (matches reference gap!)
+    const irisW = 13;
     const irisX = isLeft ? ex + (w - irisW) : ex;
     const irisTopY = ey + 2;
     const irisH = Math.max(6, h - 2);
@@ -573,51 +571,40 @@ export function renderFaceTextureCanvas(expr: FaceExpressionId): HTMLCanvasEleme
     ctx.fillStyle = irisGrad;
     ctx.fillRect(irisX, irisTopY, irisW, irisH);
 
-    // Side frame pixels inside iris for refined anime crispness
-    ctx.fillStyle = 'rgba(20, 17, 30, 0.55)';
+    // Subtle dark iris vertical border for crisp voxel-anime clarity
+    ctx.fillStyle = 'rgba(24, 22, 34, 0.45)';
     ctx.fillRect(irisX, irisTopY, 1, irisH);
     ctx.fillRect(irisX + irisW - 1, irisTopY, 1, irisH);
 
     // Deeper recessed upper pupil
-    ctx.fillStyle = '#181423';
-    const pupilW = 6;
-    const pupilH = Math.max(4, Math.floor(irisH * 0.42));
+    ctx.fillStyle = '#1d1c2b';
+    const pupilW = 7;
+    const pupilH = Math.max(4, Math.floor(irisH * 0.38));
     const pupilX = irisX + Math.floor((irisW - pupilW) / 2);
     ctx.fillRect(pupilX, irisTopY + 2, pupilW, pupilH);
 
-    // Cool-blue-lavender bottom iris bounce light (signature serene reference look!)
-    ctx.fillStyle = 'rgba(218, 224, 245, 0.46)';
-    ctx.fillRect(irisX + 2, irisTopY + irisH - 4, irisW - 4, 3);
-    ctx.fillStyle = 'rgba(242, 244, 255, 0.28)';
+    // Soft pale lavender-ivory bottom iris bounce rim (calm serene reference look!)
+    ctx.fillStyle = 'rgba(224, 222, 238, 0.48)';
+    ctx.fillRect(irisX + 2, irisTopY + irisH - 3, irisW - 4, 2);
+    ctx.fillStyle = 'rgba(242, 240, 248, 0.26)';
     ctx.fillRect(irisX + 3, irisTopY + irisH - 2, irisW - 6, 1);
 
-    // Crisp subtle specular highlight (very restrained on idle to match reference calm eyes!)
+    // Restrained calm specular catchlight
     if (wide || spark) {
-      ctx.fillStyle = 'rgba(250, 250, 255, 0.92)';
+      ctx.fillStyle = 'rgba(250, 250, 255, 0.88)';
       ctx.fillRect(irisX + 2, irisTopY + 4, 2, 2);
       ctx.fillRect(irisX + irisW - 4, irisTopY + irisH - 4, 2, 1);
     } else if (!sleepy) {
-      ctx.fillStyle = 'rgba(240, 242, 255, 0.45)';
+      ctx.fillStyle = 'rgba(240, 238, 248, 0.30)';
       ctx.fillRect(isLeft ? irisX + 2 : irisX + irisW - 3, irisTopY + 4, 1, 2);
     }
 
-    // 3. Thick dark charcoal upper lash bar with subtle layered outer wing
-    const lashH = sleepy ? 7 : wide ? 4 : 5;
+    // 3. Clean straight crisp horizontal upper lash bar (no protruding outer wing flicks!)
+    const lashH = sleepy ? 6 : wide ? 3 : 5;
     ctx.fillStyle = lashSoft;
-    ctx.fillRect(ex - 1, ey - 1, w + 2, 1);
+    ctx.fillRect(ex, ey - 1, w, 1);
     ctx.fillStyle = lashDark;
-    ctx.fillRect(ex - 1, ey, w + 2, lashH);
-    if (isLeft) {
-      ctx.fillRect(ex - 1, ey + lashH, 2, 4);
-      ctx.fillRect(ex - 2, ey + 1, 1, 3);
-    } else {
-      ctx.fillRect(ex + w - 1, ey + lashH, 2, 4);
-      ctx.fillRect(ex + w + 1, ey + 1, 1, 3);
-    }
-
-    // Subtle soft lower upper-lash overhang on inner eye corner
-    ctx.fillStyle = 'rgba(22, 18, 30, 0.72)';
-    ctx.fillRect(isLeft ? ex + w - 3 : ex, ey + lashH, 3, 1);
+    ctx.fillRect(ex, ey, w, lashH);
 
     if (serious) {
       ctx.fillStyle = lashDark;
@@ -625,39 +612,37 @@ export function renderFaceTextureCanvas(expr: FaceExpressionId): HTMLCanvasEleme
       ctx.fillRect(isLeft ? ex + w - 5 : ex, ey + lashH + 2, 5, 1);
     }
 
-    // 4. Delicate warm rose-taupe lower lid crease + faint bottom corner lash dot
-    ctx.fillStyle = 'rgba(148, 98, 102, 0.65)';
-    ctx.fillRect(ex + 2, ey + h, w - 4, 1);
-    ctx.fillStyle = 'rgba(110, 74, 80, 0.40)';
-    ctx.fillRect(isLeft ? ex : ex + w - 1, ey + h - 1, 1, 1);
+    // 4. Delicate cool rose-taupe lower lid crease
+    ctx.fillStyle = 'rgba(148, 108, 114, 0.44)';
+    ctx.fillRect(ex + 1, ey + h, w - 2, 1);
   };
 
   const drawBrows = (dy = 0, angled = false) => {
-    ctx.fillStyle = 'rgba(112, 96, 120, 0.78)';
+    ctx.fillStyle = 'rgba(116, 104, 124, 0.56)';
     if (angled) {
-      ctx.fillRect(5, 24 + dy, 9, 2);
-      ctx.fillRect(13, 26 + dy, 6, 2);
-      ctx.fillRect(50, 24 + dy, 9, 2);
-      ctx.fillRect(45, 26 + dy, 6, 2);
+      ctx.fillRect(4, 23 + dy, 9, 2);
+      ctx.fillRect(12, 25 + dy, 6, 2);
+      ctx.fillRect(51, 23 + dy, 9, 2);
+      ctx.fillRect(46, 25 + dy, 6, 2);
     } else {
-      ctx.fillRect(6, 25 + dy, 13, 1);
-      ctx.fillRect(45, 25 + dy, 13, 1);
+      ctx.fillRect(5, 24 + dy, 13, 1);
+      ctx.fillRect(46, 24 + dy, 13, 1);
     }
   };
 
   const drawInvisibleMouth = () => {
     ctx.fillStyle = subtleMouth;
-    ctx.fillRect(30, 57, 4, 1);
+    ctx.fillRect(30, 56, 4, 1);
   };
 
   switch (expr) {
     case 'idle': {
       drawBangShadow();
       drawBrows(0);
-      drawTracedEye(5, 30, 18);
-      drawTracedEye(41, 30, 18);
+      drawTracedEye(4, 29, 17);
+      drawTracedEye(41, 29, 17);
       drawSubtleNose();
-      drawBlush(0.24);
+      drawBlush(0.18);
       drawInvisibleMouth();
       break;
     }
@@ -665,23 +650,23 @@ export function renderFaceTextureCanvas(expr: FaceExpressionId): HTMLCanvasEleme
     case 'blink_half': {
       drawBangShadow();
       drawBrows(2);
-      for (const ex of [5, 41]) {
+      for (const ex of [4, 41]) {
         ctx.fillStyle = skinMid;
-        ctx.fillRect(ex - 1, 29, 20, 12);
+        ctx.fillRect(ex, 28, 19, 11);
         ctx.fillStyle = lashDark;
-        ctx.fillRect(ex - 1, 40, 20, 4);
+        ctx.fillRect(ex, 39, 19, 3);
         ctx.fillStyle = scleraWhite;
-        ctx.fillRect(ex, 44, 18, 4);
+        ctx.fillRect(ex, 42, 19, 4);
         const irisX = ex < 32 ? ex + 6 : ex;
         ctx.fillStyle = irisMid;
-        ctx.fillRect(irisX, 44, 12, 4);
+        ctx.fillRect(irisX, 42, 13, 4);
         ctx.fillStyle = irisBounce;
-        ctx.fillRect(irisX + 2, 46, 8, 2);
-        ctx.fillStyle = 'rgba(148, 98, 102, 0.65)';
-        ctx.fillRect(ex + 2, 48, 14, 1);
+        ctx.fillRect(irisX + 2, 44, 9, 2);
+        ctx.fillStyle = 'rgba(148, 108, 114, 0.44)';
+        ctx.fillRect(ex + 1, 46, 17, 1);
       }
       drawSubtleNose();
-      drawBlush(0.22);
+      drawBlush(0.18);
       drawInvisibleMouth();
       break;
     }
@@ -689,15 +674,15 @@ export function renderFaceTextureCanvas(expr: FaceExpressionId): HTMLCanvasEleme
     case 'blink_closed': {
       drawBangShadow();
       drawBrows(4);
-      for (const ex of [5, 41]) {
+      for (const ex of [4, 41]) {
         ctx.fillStyle = lashSoft;
-        ctx.fillRect(ex - 1, 42, 20, 1);
+        ctx.fillRect(ex, 41, 19, 1);
         ctx.fillStyle = lashDark;
-        ctx.fillRect(ex - 1, 43, 20, 3);
-        ctx.fillRect(ex + 1, 46, 16, 1);
+        ctx.fillRect(ex, 42, 19, 3);
+        ctx.fillRect(ex + 1, 45, 17, 1);
       }
       drawSubtleNose();
-      drawBlush(0.26);
+      drawBlush(0.20);
       drawInvisibleMouth();
       break;
     }
@@ -705,13 +690,13 @@ export function renderFaceTextureCanvas(expr: FaceExpressionId): HTMLCanvasEleme
     case 'happy': {
       drawBangShadow();
       drawBrows(-1);
-      for (const ex of [5, 41]) {
+      for (const ex of [4, 41]) {
         ctx.fillStyle = lashDark;
-        ctx.fillRect(ex + 2, 36, 14, 3);
-        ctx.fillRect(ex, 39, 4, 3);
-        ctx.fillRect(ex + 14, 39, 4, 3);
-        ctx.fillRect(ex - 1, 42, 3, 2);
-        ctx.fillRect(ex + 16, 42, 3, 2);
+        ctx.fillRect(ex + 2, 35, 15, 3);
+        ctx.fillRect(ex, 38, 4, 3);
+        ctx.fillRect(ex + 15, 38, 4, 3);
+        ctx.fillRect(ex - 1, 41, 3, 2);
+        ctx.fillRect(ex + 17, 41, 3, 2);
       }
       drawSubtleNose();
       drawBlush(0.46, true);
@@ -727,10 +712,10 @@ export function renderFaceTextureCanvas(expr: FaceExpressionId): HTMLCanvasEleme
     case 'combat': {
       drawBangShadow();
       drawBrows(2, true);
-      drawTracedEye(5, 31, 17, { serious: true, spark: true });
-      drawTracedEye(41, 31, 17, { serious: true, spark: true });
+      drawTracedEye(4, 30, 16, { serious: true, spark: true });
+      drawTracedEye(41, 30, 16, { serious: true, spark: true });
       drawSubtleNose();
-      drawBlush(0.14);
+      drawBlush(0.12);
       ctx.fillStyle = 'rgba(124, 72, 80, 0.62)';
       ctx.fillRect(28, 56, 8, 1);
       break;
@@ -739,11 +724,11 @@ export function renderFaceTextureCanvas(expr: FaceExpressionId): HTMLCanvasEleme
     case 'shy': {
       drawBangShadow();
       drawBrows(0);
-      drawTracedEye(5, 30, 18, { wide: true });
-      drawTracedEye(41, 30, 18, { wide: true });
+      drawTracedEye(4, 29, 17, { wide: true });
+      drawTracedEye(41, 29, 17, { wide: true });
       drawSubtleNose();
-      drawBlush(0.62, true);
-      ctx.fillStyle = 'rgba(146, 86, 94, 0.55)';
+      drawBlush(0.58, true);
+      ctx.fillStyle = 'rgba(146, 86, 94, 0.50)';
       ctx.fillRect(30, 56, 4, 2);
       break;
     }
@@ -763,8 +748,8 @@ export function renderFaceTextureCanvas(expr: FaceExpressionId): HTMLCanvasEleme
       ctx.fillRect(47, 41, 6, 3);
       ctx.fillRect(53, 44, 6, 3);
       drawSubtleNose();
-      drawBlush(0.38);
-      ctx.fillStyle = 'rgba(128, 76, 84, 0.68)';
+      drawBlush(0.36);
+      ctx.fillStyle = 'rgba(128, 76, 84, 0.64)';
       ctx.fillRect(27, 56, 3, 1);
       ctx.fillRect(30, 55, 4, 1);
       ctx.fillRect(34, 56, 3, 1);
@@ -774,10 +759,10 @@ export function renderFaceTextureCanvas(expr: FaceExpressionId): HTMLCanvasEleme
     case 'sleepy': {
       drawBangShadow();
       drawBrows(3);
-      drawTracedEye(5, 34, 14, { sleepy: true });
-      drawTracedEye(41, 34, 14, { sleepy: true });
+      drawTracedEye(4, 33, 14, { sleepy: true });
+      drawTracedEye(41, 33, 14, { sleepy: true });
       drawSubtleNose();
-      drawBlush(0.24);
+      drawBlush(0.20);
       drawInvisibleMouth();
       break;
     }

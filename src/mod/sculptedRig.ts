@@ -334,7 +334,7 @@ function buildWatertightPleatedSkirt(variant: RigVariant = 'yuki'): ClothSkirtHa
   const radialSegments = pleatCount * 4;
   const verticalRings = isSora || isHana || isLuna ? 12 : 8;
   // Luna wears a slightly longer graceful midi-mini; Hana's is slightly flouncier & shorter
-  const length = isLuna ? 0.258 : isHana ? 0.222 : isSora ? 0.238 : 0.232;
+  const length = isLuna ? 0.258 : isHana ? 0.222 : isSora ? 0.238 : 0.236;
 
   const angles = new Float32Array(radialSegments);
   const waistX = new Float32Array(radialSegments);
@@ -361,10 +361,10 @@ function buildWatertightPleatedSkirt(variant: RigVariant = 'yuki'): ClothSkirtHa
     waistX[s] = cos * (wX + pleatTop);
     waistZ[s] = sin * ((sin >= 0 ? wZf : wZb) + pleatTop);
 
-    // Calibrated A-line hem: Hana slightly wider flouncy skirt, Luna sleeker elongated A-line
-    const hX = isHana ? 0.224 : isLuna ? 0.218 : isSora ? 0.214 : 0.206;
-    const hZf = isHana ? 0.165 : isLuna ? 0.160 : isSora ? 0.156 : 0.150;
-    const hZb = isHana ? 0.172 : isLuna ? 0.166 : isSora ? 0.162 : 0.156;
+    // Calibrated A-line hem clearing the sleeve cuff cleanly in SIDE view while keeping crisp flare in FRONT/BACK
+    const hX = isHana ? 0.224 : isLuna ? 0.218 : isSora ? 0.214 : 0.200;
+    const hZf = isHana ? 0.165 : isLuna ? 0.160 : isSora ? 0.156 : 0.162;
+    const hZb = isHana ? 0.172 : isLuna ? 0.166 : isSora ? 0.162 : 0.168;
     hemX[s] = cos * (hX + pleatBot);
     hemZ[s] = sin * ((sin >= 0 ? hZf : hZb) + pleatBot);
   }
@@ -376,16 +376,16 @@ function buildWatertightPleatedSkirt(variant: RigVariant = 'yuki'): ClothSkirtHa
   const indices: number[] = [];
 
   const ridgeColor = new THREE.Color(
-    isHana ? 0x7c2f48 : isLuna ? 0x412d5c : isSora ? 0x354672 : 0x362e40
+    isHana ? 0x7c2f48 : isLuna ? 0x412d5c : isSora ? 0x354672 : 0x3d3442
   );
   const valleyColor = new THREE.Color(
-    isHana ? 0x34111d : isLuna ? 0x160f24 : isSora ? 0x12192e : 0x110e16
+    isHana ? 0x34111d : isLuna ? 0x160f24 : isSora ? 0x12192e : 0x141017
   );
   const bandColor = new THREE.Color(
-    isHana ? 0x521d2e : isLuna ? 0x241838 : isSora ? 0x1a233d : 0x17131e
+    isHana ? 0x521d2e : isLuna ? 0x241838 : isSora ? 0x1a233d : 0x201922
   );
   const hemRim = new THREE.Color(
-    isHana ? 0xa9546b : isLuna ? 0x6f5599 : isSora ? 0x5c75a8 : 0x473f54
+    isHana ? 0xa9546b : isLuna ? 0x6f5599 : isSora ? 0x5c75a8 : 0x4b4050
   );
   const stripeColor = new THREE.Color(
     isHana ? 0xfaebd9 : isLuna ? 0xd0c2f0 : 0xdce8fa
@@ -581,32 +581,32 @@ export type AltGarmentKey =
   | 'wide_pants'
   | 'long_skirt';
 
-// Cohesive cool pearl-lavender-white & warm dusty rose-peach palette sampled directly from the reference
+// Cohesive warm dusty pearl-lavender, rose-ivory skin & charcoal-plum palette sampled directly from the tracing board reference
 const YUKI_PALETTE = {
-  skin: 0xdca59c,
-  skinLit: 0xe6b4ab,
-  skinShade: 0xa26c6a,
-  camisole: 0x1b1621,
-  camisoleShade: 0x0f0b14,
-  camisoleTrim: 0x30293b,
-  shirt: 0xcbc3db,
-  shirtLit: 0xe9e4f4,
-  shirtShade: 0x978dad,
-  shirtDeep: 0x796f8f,
-  button: 0x786e8c,
-  hairTop: 0xf1edf8,
-  hairMid: 0xd4cce4,
-  hairShade: 0xa99ec2,
-  hairDeep: 0x867b9f,
-  hairGapDark: 0x6b6083,
-  skirtBand: 0x17131e,
-  stocking: 0x221d26,
-  stockingDark: 0x141018,
-  stockingHighlight: 0x413847,
-  shoeUpper: 0xd3cbde,
-  shoeLit: 0xeae5f3,
-  shoeTrim: 0xaea4be,
-  shoeSole: 0x8f85a0,
+  skin: 0xe4c1bf,
+  skinLit: 0xf0d2d0,
+  skinShade: 0xb18184,
+  camisole: 0x1e1824,
+  camisoleShade: 0x120e17,
+  camisoleTrim: 0x362d40,
+  shirt: 0xd5cadd,
+  shirtLit: 0xede6f3,
+  shirtShade: 0xa295ae,
+  shirtDeep: 0x827590,
+  button: 0x9b8ea7,
+  hairTop: 0xeee6f3,
+  hairMid: 0xcfc2d9,
+  hairShade: 0xa496b0,
+  hairDeep: 0x81738d,
+  hairGapDark: 0x61556c,
+  skirtBand: 0x251e27,
+  stocking: 0x332b32,
+  stockingDark: 0x211b21,
+  stockingHighlight: 0x4b4049,
+  shoeUpper: 0xe0d6e8,
+  shoeLit: 0xf2ecf6,
+  shoeTrim: 0xc2b6cc,
+  shoeSole: 0xcbc0d4,
 };
 
 // Sibling "Snow & Sky" palette for Sora (Yuki's sister): pearl-silver hair fading to icy sky-blue tips,
@@ -1603,22 +1603,23 @@ export function buildSculptedYukiRig(
 
   // Sculpted natural twin breasts tuned per sister silhouette
   const bustDisplacement = (bx: number, y: number) => {
-    const cx = isSora ? 0.062 : isHana ? 0.064 : isLuna ? 0.070 : 0.068;
-    const sx = isSora ? 0.052 : isHana ? 0.055 : isLuna ? 0.061 : 0.058;
-    const sy = isSora ? 0.048 : isHana ? 0.051 : isLuna ? 0.057 : 0.054;
-    const lL = gaussian2(bx - cx, y - 0.168, sx, sy);
-    const lR = gaussian2(bx + cx, y - 0.168, sx, sy);
-    const swell = Math.pow(Math.min(1, lL + lR), isSora ? 0.90 : isHana ? 0.86 : isLuna ? 0.78 : 0.82);
-    const bridge = gaussian2(bx, y - 0.170, 0.024, 0.052);
-    const upperCleavage = gaussian2(bx, y - 0.220, 0.026, 0.036);
+    const cx = isSora ? 0.062 : isHana ? 0.064 : isLuna ? 0.070 : 0.074;
+    const sx = isSora ? 0.052 : isHana ? 0.055 : isLuna ? 0.061 : 0.070;
+    const sy = isSora ? 0.048 : isHana ? 0.051 : isLuna ? 0.057 : 0.065;
+    const cy = isSora || isHana || isLuna ? 0.168 : 0.172;
+    const lL = gaussian2(bx - cx, y - cy, sx, sy);
+    const lR = gaussian2(bx + cx, y - cy, sx, sy);
+    const swell = Math.pow(Math.min(1, lL + lR), isSora ? 0.90 : isHana ? 0.86 : isLuna ? 0.78 : 0.60);
+    const bridge = gaussian2(bx, y - cy, 0.025, 0.058);
+    const upperCleavage = gaussian2(bx, y - (cy + 0.048), 0.026, 0.038);
     const push = isSora
       ? swell * 0.020 - bridge * 0.010 - upperCleavage * 0.004
       : isHana
         ? swell * 0.029 - bridge * 0.015 - upperCleavage * 0.006
         : isLuna
           ? swell * 0.060 - bridge * 0.034 - upperCleavage * 0.015
-          : swell * 0.050 - bridge * 0.030 - upperCleavage * 0.012;
-    const under = gaussian2(0, y - 0.102, 1, 0.020) * (isSora ? 0.004 : isHana ? 0.006 : isLuna ? 0.012 : 0.010);
+          : swell * 0.063 - bridge * 0.039 - upperCleavage * 0.014;
+    const under = gaussian2(0, y - (isSora || isHana || isLuna ? 0.102 : 0.104), 1, 0.020) * (isSora ? 0.004 : isHana ? 0.006 : isLuna ? 0.012 : 0.016);
     return Math.max(0, push - under);
   };
 
@@ -2041,19 +2042,19 @@ export function buildSculptedYukiRig(
           const upperLit = THREE.MathUtils.smoothstep(y, 0.08, 0.25);
           c.lerp(torsoColorLit, frontLit * upperLit * 0.72);
 
-          const underBustAO = gaussian2(0, y - 0.106, 1, 0.028) * (0.45 + 0.55 * Math.max(0, sinA));
+          const underBustAO = gaussian2(0, y - 0.104, 1, 0.026) * (0.48 + 0.52 * Math.max(0, sinA));
           const waistAO = Math.max(0, 1 - v / 0.24);
           const sideAO = Math.pow(Math.abs(cosA), 2.2) * 0.28;
           // Deeper natural sternum/cleavage shadow on blouse matching the reference!
-          const sternumAO = gaussian2(cosA * 0.14, y - 0.172, 0.022, 0.056) * Math.max(0, sinA);
+          const sternumAO = gaussian2(cosA * 0.14, y - 0.170, 0.024, 0.058) * Math.max(0, sinA);
           const backSeamAO = Math.pow(Math.max(0, -sinA), 5) * 0.18;
           c.lerp(
             torsoColorShade,
-            THREE.MathUtils.clamp(underBustAO * 0.62 + waistAO * 0.36 + sternumAO * 0.70 + sideAO + backSeamAO, 0, 0.84)
+            THREE.MathUtils.clamp(underBustAO * 0.72 + waistAO * 0.36 + sternumAO * 0.80 + sideAO + backSeamAO, 0, 0.86)
           );
           if (v < 0.08) c.lerp(torsoColorDeep, 0.40);
-          if (Math.abs(y - 0.058) < 0.009 || Math.abs(y - 0.106) < 0.009) {
-            c.lerp(torsoColorDeep, 0.24);
+          if (Math.abs(y - 0.058) < 0.009 || Math.abs(y - 0.104) < 0.010) {
+            c.lerp(torsoColorDeep, 0.26);
           }
           return c;
         },
@@ -2065,10 +2066,10 @@ export function buildSculptedYukiRig(
   shirtGroup.add(shirtMesh);
   registerBustDeformer(shirtGeo);
 
-  // Crisp open warm-peach V-neck skin panel hugging upper chest cleanly
+  // Crisp open pale rose-ivory V-neck skin panel hugging upper chest cleanly
   const vNeckTopY = 0.308;
-  const vNeckBotY = 0.214;
-  const vNeckHalfW = 0.054;
+  const vNeckBotY = 0.198;
+  const vNeckHalfW = 0.060;
   const vNeckSegs = 6;
   const vPosArr: number[] = [];
   const vColArr: number[] = [];
@@ -2076,14 +2077,14 @@ export function buildSculptedYukiRig(
   for (let i = 0; i <= vNeckSegs; i++) {
     const t = i / vNeckSegs;
     const vy = linearLerp(vNeckBotY, vNeckTopY, t);
-    const hw = vNeckHalfW * Math.pow(t, 0.90);
-    const zCenter = evalShirtZ(vy, SHIRT_OFFSET + 0.0030);
-    const zEdge = evalTorsoPoint(vy, Math.atan2(0.09, hw), SHIRT_OFFSET + 0.0016).z;
-    const edgeZ = Math.min(zCenter, zEdge) + 0.0010;
+    const hw = vNeckHalfW * Math.pow(t, 0.88);
+    const zCenter = evalShirtZ(vy, SHIRT_OFFSET + 0.0032);
+    const zEdge = evalTorsoPoint(vy, Math.atan2(0.09, hw), SHIRT_OFFSET + 0.0018).z;
+    const edgeZ = Math.min(zCenter, zEdge) + 0.0012;
     const rowPts: [number, number, number, number][] = [
-      [-hw, vy, edgeZ, 0.28],
-      [0, vy, zCenter + 0.0014, THREE.MathUtils.clamp((1 - t) * 0.62 + 0.06, 0, 0.76)],
-      [hw, vy, edgeZ, 0.28],
+      [-hw, vy, edgeZ, 0.26],
+      [0, vy, zCenter + 0.0018, THREE.MathUtils.clamp((1 - t) * 0.68 + 0.08, 0, 0.78)],
+      [hw, vy, edgeZ, 0.26],
     ];
     for (const [px, py, pz, sh] of rowPts) {
       vPosArr.push(px, py, pz);
@@ -2107,9 +2108,9 @@ export function buildSculptedYukiRig(
   // Continuous contoured center button placket
   const pRows = 12;
   const pBotY = 0.010;
-  const pTopY = 0.218;
-  const pHalfW = 0.011;
-  const pDepth = 0.0052;
+  const pTopY = 0.202;
+  const pHalfW = 0.010;
+  const pDepth = 0.0046;
   const pPos: number[] = [];
   const pCol: number[] = [];
   const pIdx: number[] = [];
@@ -2144,12 +2145,12 @@ export function buildSculptedYukiRig(
   shirtGroup.add(new THREE.Mesh(placketGeo, facetVMat(0.84)));
   registerBustDeformer(placketGeo);
 
-  for (const by of [0.044, 0.096, 0.148, 0.200]) {
-    const zHere = evalShirtZ(by, SHIRT_OFFSET + 0.0006) + pDepth + 0.0024;
+  for (const by of [0.044, 0.094, 0.144, 0.190]) {
+    const zHere = evalShirtZ(by, SHIRT_OFFSET + 0.0006) + pDepth + 0.0020;
     const zUp = evalShirtZ(by + 0.012, SHIRT_OFFSET + 0.0006);
     const zDn = evalShirtZ(by - 0.012, SHIRT_OFFSET + 0.0006);
     const tangentRx = Math.atan2(zUp - zDn, 0.024);
-    const btn = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.009, 0.009, 0.005)), buttonMat);
+    const btn = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.0072, 0.0072, 0.0042)), buttonMat);
     btn.position.set(0, by, zHere);
     btn.rotation.x = tangentRx;
     shirtGroup.add(btn);
@@ -2181,7 +2182,7 @@ export function buildSculptedYukiRig(
 
   // Continuous wrapped folded shirt collar + flush welded lapels (zero corner/shoulder gaps!)
   {
-    const cSegs = 28;
+    const cSegs = 12;
     const cHalfAngle = Math.PI * 0.76; // meets lapel top inner edges (±0.055, z≈0.065) seamlessly!
     const cPos: number[] = [];
     const cCol: number[] = [];
@@ -2190,12 +2191,12 @@ export function buildSculptedYukiRig(
     const colMid = new THREE.Color(PALETTE.shirt);
     const colShade = new THREE.Color(PALETTE.shirtShade);
 
-    // 4-ring profile: inner base buried inside shirt -> inner raised fold -> outer folded lip -> outer hem seated on shirt
+    // 4-ring crisp folded shirt collar (smooth flat rear band + zero z-fighting teeth across nape)
     const rings = [
-      { dy: -0.016, rPad: -0.008, zOff: -0.002, c: colShade }, // sunk firmly into shirt top (no floating!)
-      { dy:  0.022, rPad:  0.002, zOff:  0.000, c: colTop },   // top inner rim hugging neck
-      { dy:  0.024, rPad:  0.022, zOff:  0.000, c: colTop },   // folded top crest
-      { dy: -0.014, rPad:  0.030, zOff: -0.004, c: colMid },   // outer collar skirt welded onto shoulders
+      { dy: -0.014, rPad: -0.006, zOff: -0.002, c: colShade },
+      { dy:  0.018, rPad:  0.004, zOff:  0.000, c: colTop },
+      { dy:  0.019, rPad:  0.029, zOff:  0.002, c: colTop },
+      { dy: -0.004, rPad:  0.038, zOff: -0.004, c: colMid },
     ];
 
     for (let r = 0; r < rings.length; r++) {
@@ -2206,16 +2207,15 @@ export function buildSculptedYukiRig(
         const a = -Math.PI * 0.5 + (u - 0.5) * 2 * cHalfAngle;
         const sinA = Math.sin(a);
         const cosA = Math.cos(a);
-        // Slightly taller at the back of the neck, gently dipping toward the front V-opening
         const backWeight = Math.max(0, -sinA);
         const frontDip = Math.pow(Math.max(0, sinA), 1.4) * 0.018;
         const rx = 0.056 + ring.rPad;
-        const rz = (sinA < 0 ? 0.052 : 0.068) + ring.rPad * 0.90;
+        const rz = (sinA < 0 ? 0.050 : 0.068) + ring.rPad * 0.85;
         const vx = cosA * rx;
-        const vy = 0.300 + ring.dy + backWeight * 0.008 - frontDip;
+        const vy = 0.300 + ring.dy - frontDip;
         const vz = -0.004 + sinA * rz + ring.zOff;
         cPos.push(vx, vy, vz);
-        const cc = ring.c.clone().lerp(colShade, (1 - backWeight) * 0.08);
+        const cc = ring.c.clone().lerp(colShade, (1 - backWeight) * 0.06);
         cCol.push(cc.r, cc.g, cc.b);
       }
     }
@@ -2255,19 +2255,18 @@ export function buildSculptedYukiRig(
       const lIdx: number[] = [];
       for (let i = 0; i <= lapelSteps; i++) {
         const t = i / lapelSteps;
-        const ly = linearLerp(vNeckTopY + 0.002, vNeckBotY, t);
-        const innerX = side * (vNeckHalfW * Math.pow(1 - t, 0.90) + 0.001);
-        const outerW = linearLerp(0.036, 0.010, t);
+        const ly = linearLerp(vNeckTopY + 0.009, vNeckBotY, t);
+        const innerX = side * (vNeckHalfW * Math.pow(1 - t, 0.88) + 0.001);
+        const outerW = linearLerp(0.060, 0.015, t);
         const outerX = innerX + side * outerW;
         const pIn = evalTorsoPointAtX(ly, innerX, true, SHIRT_OFFSET - 0.001);
-        const pOut = evalTorsoPointAtX(ly, outerX, true, SHIRT_OFFSET + 0.001);
-        // Slightly proud outer ridge for crisp anime folded-lapel bevel
-        lPos.push(pIn.x, ly, pIn.z + 0.0035);
-        lPos.push(pOut.x, ly, pOut.z + 0.0085);
-        // Inner return edge sunk into shirt so zero gap in profile
+        const pOut = evalTorsoPointAtX(ly, outerX, true, SHIRT_OFFSET + 0.003);
+        // Proud crisp pointed folded winged lapels matching FRONT zoom reference!
+        lPos.push(pIn.x, ly, pIn.z + 0.0065);
+        lPos.push(pOut.x, ly, pOut.z + 0.0175);
         lPos.push(pOut.x, ly, pOut.z - 0.004);
-        const cTop = colTop.clone().lerp(colMid, t * 0.45);
-        const cBot = colMid.clone().lerp(colShade, 0.35 + t * 0.25);
+        const cTop = colTop.clone().lerp(colMid, t * 0.16);
+        const cBot = colShade.clone().lerp(new THREE.Color(0x9b8ca6), 0.24);
         lCol.push(cTop.r, cTop.g, cTop.b, cTop.r, cTop.g, cTop.b, cBot.r, cBot.g, cBot.b);
       }
       for (let i = 0; i < lapelSteps; i++) {
@@ -2751,28 +2750,6 @@ export function buildSculptedYukiRig(
   );
   headBodyGroup.add(new THREE.Mesh(neckGeo, facetVMat(0.84)));
 
-  // Crisp voxel-style collarbone strips matching the Minecraft aesthetic
-  const clavMat = blockMat(PALETTE.skinLit, 0.84);
-  const clavShadowMat = blockMat(PALETTE.skinShade, 0.88);
-  for (const side of [-1, 1] as const) {
-    const clav = new THREE.Mesh(
-      trackGeo(new THREE.BoxGeometry(0.052, 0.008, 0.007)),
-      clavMat
-    );
-    clav.name = side > 0 ? 'collarbone_l' : 'collarbone_r';
-    clav.position.set(side * 0.043, -0.020, 0.046);
-    clav.rotation.set(0.06, -side * 0.28, -side * 0.10);
-    headBodyGroup.add(clav);
-
-    const clavLine = new THREE.Mesh(
-      trackGeo(new THREE.BoxGeometry(0.046, 0.004, 0.005)),
-      clavShadowMat
-    );
-    clavLine.position.set(side * 0.043, -0.025, 0.044);
-    clavLine.rotation.set(0.06, -side * 0.28, -side * 0.10);
-    headBodyGroup.add(clavLine);
-  }
-
   if (isSora || isLuna) {
     // Delicate satin ribbon choker + tiny crystal pendant (icy blue for Sarah, silver crescent amethyst for Luna)
     const chokerGroup = new THREE.Group();
@@ -2848,26 +2825,6 @@ export function buildSculptedYukiRig(
   faceQuad.position.set(0, headH / 2, headD / 2 + 0.0015);
   headBareGroup.add(faceQuad);
 
-  // Crisp voxel ears with flat inner-ear shading (Minecraft-style side silhouette)
-  const earOuterMat = blockMat(PALETTE.skin, 0.86);
-  const earInnerMat = blockMat(PALETTE.skinShade, 0.88);
-  for (const side of [-1, 1] as const) {
-    const ear = new THREE.Mesh(
-      trackGeo(new THREE.BoxGeometry(0.016, 0.044, 0.028)),
-      earOuterMat
-    );
-    ear.name = side > 0 ? 'ear_l' : 'ear_r';
-    ear.position.set(side * (headW / 2 + 0.007), 0.098, -0.006);
-    headBareGroup.add(ear);
-
-    const earInner = new THREE.Mesh(
-      trackGeo(new THREE.BoxGeometry(0.005, 0.024, 0.014)),
-      earInnerMat
-    );
-    earInner.position.set(side * (headW / 2 + 0.015), 0.097, -0.003);
-    headBareGroup.add(earInner);
-  }
-
   registerPart('head', headBodyGroup, 0, 0.16, 0);
   registerPart('head', headBareGroup, 0, 0.18, 0.04);
 
@@ -2903,66 +2860,70 @@ export function buildSculptedYukiRig(
     });
   };
 
-  // Recessed cool plum-lavender inner skull core showing richly between stepped notches
-  const innerSkullCap = makeHairSlab(0.292, 0.206, 0.286, PALETTE.hairDeep, PALETTE.hairGapDark, true);
-  innerSkullCap.position.set(0, headH * 0.56, -0.040);
+  const isLongHair = isSora || isLuna;
+  const isYuki = !isSora && !isHana && !isLuna;
+
+  // Recessed inner skull core kept strictly behind the face plane (front z <= +0.072!) so faceQuad is never covered!
+  const innerSkullCap = makeHairSlab(isYuki ? 0.304 : 0.292, isYuki ? 0.214 : 0.214, isYuki ? 0.256 : 0.286, PALETTE.hairMid, PALETTE.hairShade, true);
+  innerSkullCap.position.set(0, headH * 0.56, isYuki ? -0.056 : -0.042);
   hairGroup.add(innerSkullCap);
 
-  // Stepped wide Blockbench crown matching exact SIDE bevel: y=1.67m -> y=1.700m (head top = 1.578m!)
-  const upperCrown = makeHairSlab(0.318, 0.078, 0.286, PALETTE.hairTop, PALETTE.hairMid);
-  upperCrown.position.set(0, headH + 0.042, -0.016);
+  // Wider flatter stepped Blockbench crown matching exact FRONT & SIDE tracing board silhouette (top ≈ 1.700 m!)
+  const upperCrown = makeHairSlab(isYuki ? 0.336 : 0.318, isYuki ? 0.076 : 0.078, isYuki ? 0.308 : 0.286, PALETTE.hairTop, PALETTE.hairMid);
+  upperCrown.position.set(0, headH + (isYuki ? 0.046 : 0.042), -0.018);
   hairGroup.add(upperCrown);
 
-  const topCrownMain = makeHairSlab(0.256, 0.046, 0.228, PALETTE.hairTop, PALETTE.hairTop);
-  topCrownMain.position.set(0, headH + 0.086, -0.014);
+  const topCrownMain = makeHairSlab(isYuki ? 0.304 : 0.256, isYuki ? 0.046 : 0.046, isYuki ? 0.270 : 0.228, PALETTE.hairTop, PALETTE.hairMid);
+  topCrownMain.position.set(0, headH + (isYuki ? 0.088 : 0.086), -0.016);
   hairGroup.add(topCrownMain);
 
-  // Tapered top-most cap matching reference rounded crown silhouette in SIDE & FRONT (top ≈ 1.700 m!)
-  const topCrownPeak = makeHairSlab(0.196, 0.026, 0.164, PALETTE.hairTop, PALETTE.hairTop);
-  topCrownPeak.position.set(0, headH + 0.109, -0.014);
+  // Crisp flat-stepped top cap (classic stepped Blockbench bob crown matching REF FRONT/SIDE/BACK!)
+  const topCrownPeak = makeHairSlab(isYuki ? 0.242 : 0.196, isYuki ? 0.022 : 0.026, isYuki ? 0.214 : 0.164, PALETTE.hairTop, PALETTE.hairTop);
+  topCrownPeak.position.set(0, headH + 0.109, -0.016);
   hairGroup.add(topCrownPeak);
 
-  const crownNotchL = makeHairSlab(0.078, 0.040, 0.148, PALETTE.hairTop, PALETTE.hairMid);
-  crownNotchL.position.set(-0.118, headH + 0.074, 0.010);
+  const crownNotchL = makeHairSlab(0.084, 0.044, 0.166, PALETTE.hairTop, PALETTE.hairMid);
+  crownNotchL.position.set(-0.128, headH + 0.076, 0.008);
   hairGroup.add(crownNotchL);
-  const crownNotchR = makeHairSlab(0.074, 0.040, 0.140, PALETTE.hairTop, PALETTE.hairMid);
-  crownNotchR.position.set(0.120, headH + 0.072, -0.032);
+  const crownNotchR = makeHairSlab(0.080, 0.044, 0.158, PALETTE.hairTop, PALETTE.hairMid);
+  crownNotchR.position.set(0.130, headH + 0.074, -0.032);
   hairGroup.add(crownNotchR);
 
   for (const side of [-1, 1] as const) {
-    const stepEdge = makeHairSlab(0.048, 0.068, 0.214, PALETTE.hairTop, PALETTE.hairMid);
-    stepEdge.position.set(side * 0.156, headH + 0.030, -0.026);
-    stepEdge.rotation.z = side * 0.05;
+    const stepEdge = makeHairSlab(0.052, 0.072, 0.240, PALETTE.hairTop, PALETTE.hairMid);
+    stepEdge.position.set(side * (isYuki ? 0.162 : 0.156), headH + 0.034, -0.024);
+    stepEdge.rotation.z = side * 0.04;
     hairGroup.add(stepEdge);
   }
-  const backCrownStep = makeHairSlab(0.278, 0.066, 0.076, PALETTE.hairTop, PALETTE.hairMid);
-  backCrownStep.position.set(0, headH + 0.040, -headD / 2 - 0.044);
+  const backCrownStep = makeHairSlab(isYuki ? 0.304 : 0.278, 0.070, 0.086, PALETTE.hairTop, PALETTE.hairMid);
+  backCrownStep.position.set(0, headH + 0.042, -headD / 2 - 0.048);
   hairGroup.add(backCrownStep);
 
-  // Crisp voxel anime hair gloss highlight strips hugging upper crown
-  const hairGlossMat = blockMat(PALETTE.hairTop, 0.44);
-  for (const [gx, gz, gw, ry] of [
-    [-0.084, 0.102, 0.072, -0.22],
-    [ 0.000, 0.118, 0.088,  0.00],
-    [ 0.084, 0.102, 0.072,  0.22],
-  ] as [number, number, number, number][]) {
-    const glossSeg = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(gw, 0.012, 0.018)), hairGlossMat);
-    glossSeg.position.set(gx, headH + 0.064, gz);
-    glossSeg.rotation.set(0.28, ry, 0);
-    hairGroup.add(glossSeg);
-  }
-  for (const side of [-1, 1] as const) {
-    const sideGlint = new THREE.Mesh(
-      trackGeo(new THREE.BoxGeometry(0.016, 0.010, 0.072)),
-      hairGlossMat
-    );
-    sideGlint.position.set(side * 0.146, headH + 0.036, 0.018);
-    sideGlint.rotation.set(0.14, side * 0.24, -side * 0.28);
-    hairGroup.add(sideGlint);
+  // Keep crisp pure stepped crown on Yuki (tracing board reference has no floating gloss bars)
+  if (isSora || isHana || isLuna) {
+    const hairGlossMat = blockMat(PALETTE.hairTop, 0.44);
+    for (const [gx, gz, gw, ry] of [
+      [-0.084, 0.102, 0.072, -0.22],
+      [ 0.000, 0.118, 0.088,  0.00],
+      [ 0.084, 0.102, 0.072,  0.22],
+    ] as [number, number, number, number][]) {
+      const glossSeg = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(gw, 0.012, 0.018)), hairGlossMat);
+      glossSeg.position.set(gx, headH + 0.064, gz);
+      glossSeg.rotation.set(0.28, ry, 0);
+      hairGroup.add(glossSeg);
+    }
+    for (const side of [-1, 1] as const) {
+      const sideGlint = new THREE.Mesh(
+        trackGeo(new THREE.BoxGeometry(0.016, 0.010, 0.072)),
+        hairGlossMat
+      );
+      sideGlint.position.set(side * 0.146, headH + 0.036, 0.018);
+      sideGlint.rotation.set(0.14, side * 0.24, -side * 0.28);
+      hairGroup.add(sideGlint);
+    }
   }
 
-  const isLongHair = isSora || isLuna;
-  // FRONT BANGS: Yuki keeps center spike; Sarah softly parted; Hana airy playful wispy fringe; Luna side-swept!
+  // FRONT BANGS: Yuki keeps chunky eye-grazing center spike + longer cheek framing fringe!
   const bangs: [number, number, number, number, number, number, number, number, boolean][] = isSora
     ? [
         [-0.130, headH + 0.056, headD / 2 + 0.012, 0.062, 0.156, 0.048,  0.04, -0.02, false],
@@ -3000,16 +2961,16 @@ export function buildSculptedYukiRig(
             [ 0.140, headH + 0.054, headD / 2 + 0.012, 0.054, 0.144, 0.046, -0.06, -0.02, true],
           ]
         : [
-            // [x, yTop, z, w, len, d, rz, tiltX, isRecessed]
-            [-0.130, headH + 0.056, headD / 2 + 0.012, 0.062, 0.146, 0.048,  0.03, -0.02, false],
-            [-0.082, headH + 0.064, headD / 2 + 0.018, 0.052, 0.132, 0.042,  0.01, -0.03, true],
-            [-0.044, headH + 0.068, headD / 2 + 0.026, 0.054, 0.136, 0.046,  0.00, -0.03, false],
-            [-0.012, headH + 0.068, headD / 2 + 0.020, 0.040, 0.130, 0.040,  0.00, -0.03, true],
-            [ 0.002, headH + 0.068, headD / 2 + 0.030, 0.042, 0.198, 0.044,  0.00, -0.03, false], // signature center lock dipping between eyes!
-            [ 0.024, headH + 0.068, headD / 2 + 0.020, 0.040, 0.128, 0.040,  0.00, -0.03, true],
-            [ 0.056, headH + 0.068, headD / 2 + 0.025, 0.054, 0.138, 0.046,  0.00, -0.03, false],
-            [ 0.094, headH + 0.064, headD / 2 + 0.018, 0.052, 0.134, 0.042, -0.01, -0.03, true],
-            [ 0.134, headH + 0.056, headD / 2 + 0.012, 0.062, 0.148, 0.048, -0.03, -0.02, false],
+            // [x, yTop, z, w, len, d, rz, tiltX, isRecessed] — calibrated layered contrast + flat-horizontal lash framing 1:1!
+            [-0.142, headH + 0.062, headD / 2 + 0.012, 0.068, 0.214, 0.056,  0.02, -0.02, false],
+            [-0.094, headH + 0.072, headD / 2 + 0.016, 0.056, 0.148, 0.044,  0.00, -0.03, true],
+            [-0.052, headH + 0.078, headD / 2 + 0.034, 0.056, 0.150, 0.050,  0.00, -0.03, false],
+            [-0.022, headH + 0.078, headD / 2 + 0.016, 0.036, 0.142, 0.040,  0.00, -0.03, true],
+            [ 0.002, headH + 0.078, headD / 2 + 0.040, 0.044, 0.198, 0.050,  0.00, -0.03, false], // signature center lock dipping cleanly between eyes!
+            [ 0.028, headH + 0.078, headD / 2 + 0.016, 0.036, 0.142, 0.040,  0.00, -0.03, true],
+            [ 0.060, headH + 0.078, headD / 2 + 0.034, 0.056, 0.150, 0.050,  0.00, -0.03, false],
+            [ 0.100, headH + 0.072, headD / 2 + 0.016, 0.056, 0.148, 0.044,  0.00, -0.03, true],
+            [ 0.146, headH + 0.062, headD / 2 + 0.012, 0.068, 0.216, 0.056, -0.02, -0.02, false],
           ];
   bangs.forEach(([x, yTop, z, w, len, d, rz, tiltX, isRecessed], i) => {
     const g = new THREE.Group();
@@ -3019,33 +2980,14 @@ export function buildSculptedYukiRig(
       w,
       len,
       d,
-      PALETTE.hairTop,
-      isRecessed ? PALETTE.hairMid : PALETTE.hairShade,
-      false
+      isRecessed ? PALETTE.hairMid : PALETTE.hairTop,
+      isRecessed ? PALETTE.hairShade : PALETTE.hairMid,
+      isRecessed
     );
     slab.position.set(0, -len * 0.5, 0);
     g.add(slab);
     registerStrand(g, 'front', Math.sign(x), i * 0.65, 138, 15);
   });
-
-  if (!isSora && !isHana && !isLuna) {
-    // Signature crisp voxel pearl-lavender ribbon barrette on Yuki's right temple!
-    const yukiPin = new THREE.Group();
-    yukiPin.name = 'yuki_hair_clip';
-    yukiPin.position.set(-0.098, headH + 0.008, headD / 2 + 0.036);
-    yukiPin.rotation.set(-0.08, 0.24, 0.14);
-    const clipMain = new THREE.Mesh(
-      trackGeo(new THREE.BoxGeometry(0.056, 0.016, 0.010)),
-      blockMat(0xcfb8e8, 0.42)
-    );
-    const clipTrim = new THREE.Mesh(
-      trackGeo(new THREE.BoxGeometry(0.018, 0.018, 0.012)),
-      blockMat(0xf4eefb, 0.36)
-    );
-    clipTrim.position.set(-0.010, 0, 0.001);
-    yukiPin.add(clipMain, clipTrim);
-    hairGroup.add(yukiPin);
-  }
 
   if (isSora) {
     // Twin crossed sky-blue & silver hairpins clipped neatly on Sora's left temple bangs!
@@ -3155,18 +3097,26 @@ export function buildSculptedYukiRig(
     hairGroup.add(moonPin);
   }
 
-  // Outer stepped framing cheek locks (long collarbone-length framing locks for Sarah & Luna!)
+  // Outer stepped framing cheek locks (clean vertical jaw-framing locks — eliminates diagonal BACK side wings!)
+  const yukiSideTuck = isYuki ? 0.002 : 0;
   for (const side of [-1, 1] as const) {
-    const outerUpper = makeHairSlab(0.054, 0.214, 0.056, PALETTE.hairTop, PALETTE.hairMid);
-    outerUpper.position.set(side * 0.166, headH - 0.046, headD / 2 - 0.050);
-    outerUpper.rotation.z = side * 0.08;
+    const outerUpper = makeHairSlab(isYuki ? 0.062 : 0.052, isYuki ? 0.224 : 0.212, isYuki ? 0.068 : 0.055, PALETTE.hairTop, PALETTE.hairMid);
+    outerUpper.position.set(side * (0.168 - yukiSideTuck), headH - (isYuki ? 0.034 : 0.046), headD / 2 - (isYuki ? 0.036 : 0.050));
+    outerUpper.rotation.z = side * (isYuki ? 0.026 : 0.08);
     hairGroup.add(outerUpper);
 
-    const dropLen = isLongHair ? 0.246 : isHana ? 0.128 : 0.112;
-    const lowerDrop = makeHairSlab(0.046, dropLen, 0.052, PALETTE.hairMid, PALETTE.hairShade, true);
-    lowerDrop.position.set(side * 0.162, headH - (isLongHair ? 0.236 : 0.168), headD / 2 - 0.054);
-    lowerDrop.rotation.z = side * (isLongHair ? 0.03 : 0.06);
+    const dropLen = isLongHair ? 0.246 : isHana ? 0.128 : 0.096;
+    const lowerDrop = makeHairSlab(isYuki ? 0.054 : 0.045, dropLen, isYuki ? 0.060 : 0.051, PALETTE.hairMid, PALETTE.hairShade, true);
+    lowerDrop.position.set(side * (0.170 - yukiSideTuck), headH - (isLongHair ? 0.236 : isYuki ? 0.162 : 0.164), headD / 2 - (isYuki ? 0.042 : 0.054));
+    lowerDrop.rotation.z = side * (isLongHair ? 0.03 : isYuki ? 0.030 : 0.04);
     hairGroup.add(lowerDrop);
+    if (isYuki) {
+      // Compact chunky stepped cheek tip matching REF FRONT (no wing sticking out behind shoulders in BACK!)
+      const flareTip = makeHairSlab(0.048, 0.058, 0.054, PALETTE.hairTop, PALETTE.hairMid);
+      flareTip.position.set(side * 0.174, headH - 0.182, headD / 2 - 0.048);
+      flareTip.rotation.z = side * 0.034;
+      hairGroup.add(flareTip);
+    }
     if (isLongHair) {
       const tip = makeHairSlab(0.038, isLuna ? 0.150 : 0.120, 0.044, PALETTE.hairShade, PALETTE.hairDeep, true);
       tip.position.set(side * 0.156, headH - (isLuna ? 0.418 : 0.402), headD / 2 - 0.050);
@@ -3175,15 +3125,15 @@ export function buildSculptedYukiRig(
     }
   }
 
-  // Deep volumetric SIDE voxel hair (graceful tucked drape — no stiff outward flare!)
+  // Deep volumetric SIDE voxel hair (forward cheek coverage + crisp stepped layered tips!)
   for (const side of [-1, 1] as const) {
     const sideLocks: [number, number, number, number, number, number, number, number, number][] = [
-      [ 0.066, headH + 0.050, 0.020, 0.048, isLongHair ? 0.300 : isHana ? 0.264 : 0.252, 0.052, side * 0.022, 0.02, 0],
-      [ 0.016, headH + 0.056, 0.016, 0.046, isLongHair ? 0.340 : isHana ? 0.254 : 0.240, 0.056, side * 0.026, 0.04, 1],
-      [-0.034, headH + 0.058, 0.028, 0.056, isLongHair ? 0.460 : isHana ? 0.312 : 0.296, 0.068, side * (isHana ? 0.058 : 0.045), 0.06, 0],
-      [-0.080, headH + 0.054, 0.018, 0.048, isLongHair ? 0.430 : isHana ? 0.270 : 0.256, 0.064, side * 0.034, 0.07, 1],
-      [-0.122, headH + 0.046, 0.026, 0.054, isLongHair ? 0.560 : isHana ? 0.316 : 0.300, 0.072, side * 0.050, 0.10, 0],
-      [-0.158, headH + 0.034, 0.020, 0.052, isLongHair ? 0.520 : isHana ? 0.282 : 0.268, 0.066, side * 0.040, 0.11, 1],
+      [ isYuki ? 0.088 : 0.066, headH + 0.058, 0.022 - yukiSideTuck, 0.054, isLongHair ? 0.300 : isHana ? 0.264 : 0.280, isYuki ? 0.066 : 0.056, side * 0.018, 0.00, 0],
+      [ isYuki ? 0.036 : 0.016, headH + 0.064, 0.016 - yukiSideTuck, 0.052, isLongHair ? 0.340 : isHana ? 0.254 : 0.252, isYuki ? 0.070 : 0.062, side * 0.022, 0.01, 1],
+      [-0.022, headH + 0.068, 0.028 - yukiSideTuck, 0.060, isLongHair ? 0.460 : isHana ? 0.312 : 0.316, isYuki ? 0.076 : 0.072, side * (isHana ? 0.058 : 0.032), 0.02, 0],
+      [-0.078, headH + 0.064, 0.014 - yukiSideTuck, 0.054, isLongHair ? 0.430 : isHana ? 0.270 : 0.274, isYuki ? 0.072 : 0.066, side * 0.028, 0.03, 1],
+      [-0.124, headH + 0.054, 0.024 - yukiSideTuck, 0.058, isLongHair ? 0.560 : isHana ? 0.316 : 0.296, isYuki ? 0.076 : 0.074, side * 0.030, 0.03, 0],
+      [-0.150, headH + 0.042, 0.014 - yukiSideTuck, 0.054, isLongHair ? 0.520 : isHana ? 0.282 : 0.254, isYuki ? 0.068 : 0.068, side * 0.024, 0.03, 1],
     ];
     sideLocks.forEach(([lz, yTop, xOff, w, len, d, flareRz, tiltBackRx, layerKind], idx) => {
       const isRec = layerKind === 1;
@@ -3208,6 +3158,12 @@ export function buildSculptedYukiRig(
         lower.position.set(0, -upperLen - tailLen * 0.5 + 0.014, -0.005);
         lower.rotation.x = 0.04;
         g.add(lower);
+      } else if (isYuki) {
+        // Stepped crisp voxel tip layer matching reference SIDE/FRONT jagged bob ends!
+        const stepH = upperLen * (idx % 2 === 0 ? 0.44 : 0.36);
+        const tipBlock = makeHairSlab(w * 0.80, stepH, d * 0.82, isRec ? PALETTE.hairShade : PALETTE.hairMid, PALETTE.hairDeep, isRec);
+        tipBlock.position.set(side * 0.012, -upperLen + stepH * 0.24, idx % 2 === 0 ? -0.008 : 0.004);
+        g.add(tipBlock);
       } else if (!isRec && idx !== 2) {
         const toothLen = len * (idx === 0 ? 0.62 : 0.72);
         const tooth = makeHairSlab(w * 0.70, toothLen, d * 0.80, PALETTE.hairTop, PALETTE.hairMid);
@@ -3218,18 +3174,18 @@ export function buildSculptedYukiRig(
     });
   }
 
-  // Deep staggered BACK hair (seamless overlapping curtain — zero gaps between strands!)
-  const backLenMul = isLuna ? 1.12 : 1.0;
+  // Deep staggered BACK hair (symmetrical tapered-edge stepped voxel bob curtain matching REF BACK!)
+  const backLenMul = isLuna ? 1.12 : isSora || isHana ? 1.0 : 0.98;
   const backOuter: [number, number, number, number, number, number, number, boolean][] = [
-    [-0.158, headH + 0.036, (isLongHair ? 0.560 : 0.264) * backLenMul, 0.066, -0.044, isLongHair ? 0.11 : 0.085, -0.032, false],
-    [-0.120, headH + 0.048, (isLongHair ? 0.590 : 0.244) * backLenMul, 0.060, -0.042, isLongHair ? 0.10 : 0.075, -0.020, true],
-    [-0.082, headH + 0.056, (isLongHair ? 0.660 : 0.296) * backLenMul, 0.068, -0.050, isLongHair ? 0.115 : 0.095, -0.012, false],
-    [-0.042, headH + 0.060, (isLongHair ? 0.620 : 0.252) * backLenMul, 0.062, -0.046, isLongHair ? 0.105 : 0.078, -0.006, true],
-    [ 0.000, headH + 0.062, (isLongHair ? 0.700 : 0.304) * backLenMul, 0.072, -0.052, isLongHair ? 0.12 : 0.095,  0.000, false],
-    [ 0.042, headH + 0.060, (isLongHair ? 0.625 : 0.256) * backLenMul, 0.062, -0.046, isLongHair ? 0.105 : 0.078,  0.006, true],
-    [ 0.082, headH + 0.056, (isLongHair ? 0.655 : 0.292) * backLenMul, 0.068, -0.049, isLongHair ? 0.115 : 0.092,  0.012, false],
-    [ 0.120, headH + 0.048, (isLongHair ? 0.595 : 0.246) * backLenMul, 0.060, -0.042, isLongHair ? 0.10 : 0.075,  0.020, true],
-    [ 0.158, headH + 0.036, (isLongHair ? 0.562 : 0.266) * backLenMul, 0.066, -0.044, isLongHair ? 0.11 : 0.085,  0.032, false],
+    [-0.164, headH + 0.046, (isLongHair ? 0.560 : 0.246) * backLenMul, isYuki ? 0.056 : 0.070, isYuki ? -0.054 : -0.040, isLongHair ? 0.11 : 0.026, -0.016, false],
+    [-0.124, headH + 0.056, (isLongHair ? 0.590 : 0.272) * backLenMul, isYuki ? 0.058 : 0.064, isYuki ? -0.036 : -0.036, isLongHair ? 0.10 : 0.024, -0.010, true],
+    [-0.084, headH + 0.064, (isLongHair ? 0.660 : 0.304) * backLenMul, isYuki ? 0.058 : 0.072, isYuki ? -0.058 : -0.052, isLongHair ? 0.115 : 0.034, -0.006, false],
+    [-0.042, headH + 0.068, (isLongHair ? 0.620 : 0.286) * backLenMul, isYuki ? 0.056 : 0.064, isYuki ? -0.038 : -0.040, isLongHair ? 0.105 : 0.028, -0.003, true],
+    [ 0.000, headH + 0.070, (isLongHair ? 0.700 : 0.318) * backLenMul, isYuki ? 0.060 : 0.074, isYuki ? -0.060 : -0.054, isLongHair ? 0.12 : 0.036,  0.000, false],
+    [ 0.042, headH + 0.068, (isLongHair ? 0.625 : 0.286) * backLenMul, isYuki ? 0.056 : 0.064, isYuki ? -0.038 : -0.040, isLongHair ? 0.105 : 0.028,  0.003, true],
+    [ 0.084, headH + 0.064, (isLongHair ? 0.655 : 0.304) * backLenMul, isYuki ? 0.058 : 0.072, isYuki ? -0.058 : -0.051, isLongHair ? 0.115 : 0.034,  0.006, false],
+    [ 0.124, headH + 0.056, (isLongHair ? 0.595 : 0.272) * backLenMul, isYuki ? 0.058 : 0.064, isYuki ? -0.036 : -0.036, isLongHair ? 0.10 : 0.024,  0.010, true],
+    [ 0.164, headH + 0.046, (isLongHair ? 0.562 : 0.246) * backLenMul, isYuki ? 0.056 : 0.070, isYuki ? -0.054 : -0.040, isLongHair ? 0.11 : 0.026,  0.016, false],
   ];
   backOuter.forEach(([x, yTop, len, w, zOff, flareRx, rz, isRec], i) => {
     const g = new THREE.Group();
@@ -3270,6 +3226,21 @@ export function buildSculptedYukiRig(
         stiffness: 64,
         damping: 9.0,
       });
+    } else if (isYuki) {
+      // Non-coplanar stepped Minecraft-anime bob column with crisp Z-offset tiers (zero z-fighting or dark stripes!)
+      const upperL = len * 0.72;
+      const lowerL = len * 0.36;
+      const topSlab = makeHairSlab(w, upperL, isRec ? 0.058 : 0.068, isRec ? PALETTE.hairMid : PALETTE.hairTop, isRec ? PALETTE.hairShade : PALETTE.hairMid, isRec);
+      topSlab.position.set(0, -upperL * 0.5, 0);
+      g.add(topSlab);
+      const botSlab = makeHairSlab(w * 0.88, lowerL, isRec ? 0.050 : 0.056, isRec ? PALETTE.hairShade : PALETTE.hairMid, isRec ? PALETTE.hairDeep : PALETTE.hairShade, isRec);
+      botSlab.position.set(0, -len + lowerL * 0.5, isRec ? 0.008 : -0.006);
+      g.add(botSlab);
+      if (!isRec && i % 2 === 0) {
+        const capStep = makeHairSlab(w * 0.90, len * 0.44, 0.030, PALETTE.hairTop, PALETTE.hairMid);
+        capStep.position.set(0, -len * 0.22 - 0.010, -0.022);
+        g.add(capStep);
+      }
     } else {
       const slab = makeHairSlab(
         w,
@@ -3334,8 +3305,8 @@ export function buildSculptedYukiRig(
     hairGroup.add(backBow);
   }
 
-  const napeBack = makeHairSlab(0.292, 0.218, 0.092, PALETTE.hairShade, PALETTE.hairGapDark, true);
-  napeBack.position.set(0, headH * 0.34, -headD / 2 - 0.008);
+  const napeBack = makeHairSlab(isYuki ? 0.264 : 0.292, isYuki ? 0.198 : 0.218, isYuki ? 0.072 : 0.092, PALETTE.hairMid, PALETTE.hairShade, true);
+  napeBack.position.set(0, headH * 0.36, -headD / 2 + (isYuki ? 0.022 : -0.008));
   hairGroup.add(napeBack);
 
   // === 6 & 7. SEPARATED BARE ARMS & DETACHABLE LONG SLEEVES ===
@@ -3345,36 +3316,25 @@ export function buildSculptedYukiRig(
     shoulder.position.set(side * 0.136, 0.256, -0.020);
     spine.add(shoulder);
 
-    // Detachable sleeve shoulder cap matched flush to upper sleeve with soft rounded taper
-    const sleeveCapGroup = new THREE.Group();
-    sleeveCapGroup.name = side > 0 ? 'sleeve_cap_l' : 'sleeve_cap_r';
-    shoulder.add(sleeveCapGroup);
-
-    const shCapGeo = trackGeo(
-      buildFacetedLoft(
-        [
-          { y: -0.066, rx: 0.061, rzFront: 0.059, rzBack: 0.059 },
-          { y: -0.008, rx: 0.062, rzFront: 0.060, rzBack: 0.060 },
-          { y:  0.022, rx: 0.058, rzFront: 0.057, rzBack: 0.057 },
-          { y:  0.040, rx: 0.048, rzFront: 0.049, rzBack: 0.049 },
-        ],
-        {
-          segments: 14,
-          subdivisions: 1,
-          roundness: 2.45,
-          phaseOffset: Math.PI / 14,
-          colorFn: (v) => torsoColorShade.clone().lerp(torsoColorLit, v * 0.85),
-        }
-      )
-    );
-    const shCap = new THREE.Mesh(shCapGeo, facetVMat(0.84));
-    shCap.position.set(side * 0.024, 0.002, 0);
-    sleeveCapGroup.add(shCap);
-    registerPart('sleeves', sleeveCapGroup, side * 0.22, 0.05, 0.04);
-
     const upperArm = new THREE.Group();
     upperArm.position.set(side * 0.028, -0.006, 0);
     shoulder.add(upperArm);
+
+    // Couple shoulder cap + rounded hinge ball directly to upperArm so shoulders ALWAYS rotate seamlessly with arms!
+    const sleeveCapGroup = new THREE.Group();
+    sleeveCapGroup.name = side > 0 ? 'sleeve_cap_l' : 'sleeve_cap_r';
+    upperArm.add(sleeveCapGroup);
+
+    const shoulderBallGeo = trackGeo(new THREE.SphereGeometry(0.050, 10, 8));
+    const shoulderBall = new THREE.Mesh(shoulderBallGeo, blockMat(PALETTE.shirtLit, 0.85));
+    shoulderBall.scale.set(0.98, 0.96, 1.0);
+    shoulderBall.position.set(0, 0.006, -0.001);
+    sleeveCapGroup.add(shoulderBall);
+
+    const shCap = makeShadedBox(0.104, 0.066, 0.106, PALETTE.shirtLit, PALETTE.shirt, 0.12, 0.18);
+    shCap.position.set(0, 0.014, -0.001);
+    sleeveCapGroup.add(shCap);
+    registerPart('sleeves', sleeveCapGroup, side * 0.22, 0.05, 0.04);
 
     // Smooth sculpted bare upper arm with rounded shoulder cap overlap (no seams when raised!)
     const bareUpperGroup = new THREE.Group();
@@ -3412,11 +3372,11 @@ export function buildSculptedYukiRig(
     const sleeveUpperGroup = new THREE.Group();
     sleeveUpperGroup.name = side > 0 ? 'sleeve_upper_l' : 'sleeve_upper_r';
     upperArm.add(sleeveUpperGroup);
-    const uMesh = makeShadedBox(0.104, 0.222, 0.108, PALETTE.shirtLit, PALETTE.shirt, 0.18, 0.26);
+    const uMesh = makeShadedBox(0.100, 0.222, 0.102, PALETTE.shirtLit, PALETTE.shirt, 0.12, 0.20);
     uMesh.position.set(0, -0.109, -0.001);
     sleeveUpperGroup.add(uMesh);
-    const uSeam = makeShadedBox(0.107, 0.016, 0.111, PALETTE.shirtShade, PALETTE.shirtDeep, 0.22, 0.34);
-    uSeam.position.set(0, -0.188, -0.002);
+    const uSeam = makeShadedBox(0.102, 0.014, 0.104, PALETTE.shirt, PALETTE.shirtShade, 0.16, 0.24);
+    uSeam.position.set(0, -0.194, -0.002);
     sleeveUpperGroup.add(uSeam);
     registerPart('sleeves', sleeveUpperGroup, side * 0.34, 0, 0.08);
 
@@ -3466,34 +3426,34 @@ export function buildSculptedYukiRig(
     sleeveForeGroup.name = side > 0 ? 'sleeve_fore_l' : 'sleeve_fore_r';
     forearm.add(sleeveForeGroup);
 
-    const elbowJointGeo = trackGeo(new THREE.SphereGeometry(0.056, 10, 8));
-    const elbowJoint = new THREE.Mesh(elbowJointGeo, blockMat(PALETTE.shirt, 0.85));
+    const elbowJointGeo = trackGeo(new THREE.SphereGeometry(0.048, 10, 8));
+    const elbowJoint = new THREE.Mesh(elbowJointGeo, blockMat(PALETTE.shirtLit, 0.85));
     elbowJoint.scale.set(0.95, 1.0, 0.98);
     elbowJoint.position.set(0, 0, 0);
     sleeveForeGroup.add(elbowJoint);
 
-    const elbowFold = makeShadedBox(0.110, 0.056, 0.114, PALETTE.shirtLit, PALETTE.shirtShade, 0.20, 0.30);
+    const elbowFold = makeShadedBox(0.104, 0.048, 0.106, PALETTE.shirtLit, PALETTE.shirt, 0.14, 0.22);
     elbowFold.position.set(0, 0.002, 0);
     sleeveForeGroup.add(elbowFold);
 
-    const fMesh = makeShadedBox(0.100, 0.158, 0.104, PALETTE.shirtLit, PALETTE.shirt, 0.18, 0.26);
+    const fMesh = makeShadedBox(0.096, 0.160, 0.098, PALETTE.shirtLit, PALETTE.shirt, 0.12, 0.20);
     fMesh.position.set(0, -0.082, 0);
     sleeveForeGroup.add(fMesh);
 
-    const wristFold = makeShadedBox(0.110, 0.036, 0.114, PALETTE.shirt, PALETTE.shirtDeep, 0.20, 0.32);
-    wristFold.position.set(0, -0.172, 0);
+    const wristFold = makeShadedBox(0.098, 0.032, 0.100, PALETTE.shirt, PALETTE.shirtShade, 0.14, 0.22);
+    wristFold.position.set(0, -0.174, 0);
     sleeveForeGroup.add(wristFold);
 
-    const cuff = makeShadedBox(0.116, 0.046, 0.120, PALETTE.shirtLit, PALETTE.shirtShade, 0.18, 0.30);
+    const cuff = makeShadedBox(0.102, 0.054, 0.104, PALETTE.shirtLit, PALETTE.shirt, 0.14, 0.22);
     cuff.position.set(0, -0.214, 0);
     sleeveForeGroup.add(cuff);
     if (isSora || isHana || isLuna) {
       const cuffCol = isHana ? 0x9e3b56 : isLuna ? 0xb5a2e0 : 0x212f54;
       const trimMat = blockMat(cuffCol, 0.62);
-      const stripeA = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.119, 0.007, 0.123)), trimMat);
+      const stripeA = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.105, 0.007, 0.107)), trimMat);
       stripeA.position.set(0, -0.202, 0);
       sleeveForeGroup.add(stripeA);
-      const stripeB = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.119, 0.007, 0.123)), trimMat);
+      const stripeB = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.105, 0.007, 0.107)), trimMat);
       stripeB.position.set(0, -0.220, 0);
       sleeveForeGroup.add(stripeB);
     }
@@ -3531,22 +3491,22 @@ export function buildSculptedYukiRig(
       parent.add(grp);
       registerAlt(key, grp);
     };
-    addAltSleeve('sweater', shoulder, 'cap', 0.056, 0.088, -0.008, side * 0.022);
+    addAltSleeve('sweater', upperArm, 'cap', 0.056, 0.088, 0.002);
     addAltSleeve('sweater', upperArm, 'up', 0.052, 0.228, -0.106);
     addAltSleeve('sweater', forearm, 'fore', 0.049, 0.236, -0.114, 0, true);
 
-    addAltSleeve('hoodie', shoulder, 'cap', 0.062, 0.092, -0.008, side * 0.022);
+    addAltSleeve('hoodie', upperArm, 'cap', 0.062, 0.092, 0.002);
     addAltSleeve('hoodie', upperArm, 'up', 0.058, 0.230, -0.106);
     addAltSleeve('hoodie', forearm, 'fore', 0.055, 0.238, -0.114, 0, true);
 
-    addAltSleeve('crop', shoulder, 'cap', 0.051, 0.072, -0.010, side * 0.022);
+    addAltSleeve('crop', upperArm, 'cap', 0.051, 0.072, 0.002);
     addAltSleeve('crop', upperArm, 'up', 0.047, 0.112, -0.052);
 
-    addAltSleeve('cardigan', shoulder, 'cap', 0.058, 0.090, -0.008, side * 0.022);
+    addAltSleeve('cardigan', upperArm, 'cap', 0.058, 0.090, 0.002);
     addAltSleeve('cardigan', upperArm, 'up', 0.054, 0.228, -0.106);
     addAltSleeve('cardigan', forearm, 'fore', 0.051, 0.236, -0.114, 0, true);
 
-    addAltSleeve('blazer', shoulder, 'cap', 0.060, 0.092, -0.008, side * 0.022);
+    addAltSleeve('blazer', upperArm, 'cap', 0.060, 0.092, 0.002);
     addAltSleeve('blazer', upperArm, 'up', 0.055, 0.230, -0.106);
     addAltSleeve('blazer', forearm, 'fore', 0.052, 0.238, -0.114, 0, true);
 
@@ -3611,14 +3571,14 @@ export function buildSculptedYukiRig(
   //   y=0.220 (local -0.260): world [-0.116 .. +0.017] -> local [-0.109 .. +0.024] (cz=-0.042)
   //   y=0.140 (local -0.340): ankle set back at world z = -0.050 (local cz = -0.043!)
   const shinProfile: LoftRing[] = [
-    { y: -0.348, rx: 0.050, rzFront: 0.054, rzBack: 0.056, cz: -0.043 },
-    { y: -0.260, rx: 0.053, rzFront: 0.062, rzBack: 0.063, cz: -0.042 },
-    { y: -0.220, rx: 0.057, rzFront: 0.068, rzBack: 0.069, cz: -0.041 },
-    { y: -0.180, rx: 0.062, rzFront: 0.073, rzBack: 0.074, cz: -0.042 },
-    { y: -0.140, rx: 0.066, rzFront: 0.078, rzBack: 0.079, cz: -0.039 },
-    { y: -0.100, rx: 0.064, rzFront: 0.075, rzBack: 0.077, cz: -0.032 },
-    { y: -0.060, rx: 0.062, rzFront: 0.072, rzBack: 0.073, cz: -0.020 },
-    { y:  0.014, rx: 0.060, rzFront: 0.066, rzBack: 0.066, cz:  0.000 },
+    { y: -0.348, rx: 0.044, rzFront: 0.049, rzBack: 0.051, cz: -0.043 },
+    { y: -0.260, rx: 0.048, rzFront: 0.056, rzBack: 0.058, cz: -0.042 },
+    { y: -0.220, rx: 0.053, rzFront: 0.062, rzBack: 0.064, cz: -0.041 },
+    { y: -0.180, rx: 0.058, rzFront: 0.068, rzBack: 0.070, cz: -0.042 },
+    { y: -0.140, rx: 0.062, rzFront: 0.073, rzBack: 0.075, cz: -0.039 },
+    { y: -0.100, rx: 0.060, rzFront: 0.070, rzBack: 0.072, cz: -0.032 },
+    { y: -0.060, rx: 0.059, rzFront: 0.068, rzBack: 0.069, cz: -0.020 },
+    { y:  0.014, rx: 0.058, rzFront: 0.064, rzBack: 0.064, cz:  0.000 },
   ];
 
   const offsetRings = (rings: LoftRing[], dr: number): LoftRing[] =>
@@ -3932,190 +3892,217 @@ export function buildSculptedYukiRig(
       shoeForeFlex.add(mesh);
     };
 
-    // 1. Split outsole bumper meeting seamlessly at flexZ = +0.068 (flat bottom exact at -0.140!)
+    // 1. Solid chunky platform outsole meeting seamlessly at flexZ = +0.068 (flat bottom exact at -0.140!)
     addRear(
       new THREE.Mesh(
-        trackGeo(buildBeveledBoxGeo(0.150, 0.026, 0.156, 0.004, 2)),
+        trackGeo(buildBeveledBoxGeo(0.120, 0.028, 0.156, 0.004, 2)),
         shoeSoleMat
       ),
       0,
-      -0.127,
-      -0.005
+      -0.126,
+      -0.004
     );
     addFore(
       new THREE.Mesh(
-        trackGeo(buildBeveledBoxGeo(0.150, 0.026, 0.114, 0.004, 2)),
+        trackGeo(buildBeveledBoxGeo(0.120, 0.028, 0.100, 0.004, 2)),
         shoeSoleMat
       ),
       0,
-      -0.127,
-      0.121
+      -0.126,
+      0.114
     );
 
-    // Subtle protruding rear heel bumper lip
+    // 2. Continuous flat-walled chunky platform midsole (zero hollow arch hole in SIDE view!)
     addRear(
       new THREE.Mesh(
-        trackGeo(buildBeveledBoxGeo(0.138, 0.036, 0.036, 0.006, 2)),
-        shoeTrimMat
+        trackGeo(buildBeveledBoxGeo(0.116, 0.044, 0.148, 0.006, 2)),
+        shoeMat
       ),
       0,
-      -0.118,
-      -0.068
+      -0.090,
+      0.000
     );
-
-    // 2. Sculpted chunky platform midsole split into heel & forefoot with arch notch
-    addRear(
+    addFore(
       new THREE.Mesh(
-        trackGeo(buildBeveledBoxGeo(0.146, 0.048, 0.124, 0.008, 2)),
+        trackGeo(buildBeveledBoxGeo(0.114, 0.040, 0.098, 0.006, 2)),
         shoeMat
       ),
       0,
       -0.092,
-      -0.016
+      0.113
     );
+    // Subtle flush rear heel bumper ridge (no step jutting out behind heel wall in REF SIDE!)
     addRear(
       new THREE.Mesh(
-        trackGeo(buildBeveledBoxGeo(0.134, 0.028, 0.056, 0.006, 1)),
-        shoeTrimMat
+        trackGeo(buildBeveledBoxGeo(0.116, 0.020, 0.024, 0.005, 1)),
+        shoeSoleMat
       ),
       0,
-      -0.104,
-      0.044
-    );
-    addFore(
-      new THREE.Mesh(
-        trackGeo(buildBeveledBoxGeo(0.144, 0.040, 0.116, 0.008, 2)),
-        shoeMat
-      ),
-      0,
-      -0.096,
-      0.114
+      -0.106,
+      -0.063
     );
 
-    // 3. Main quarter / ankle upper body wrapping back-set ankle
+    // 3. Clean vertical-heel quarter / ankle upper body wrapping back-set ankle
     addRear(
       new THREE.Mesh(
-        trackGeo(buildBeveledBoxGeo(0.132, 0.106, 0.146, 0.011, 2)),
+        trackGeo(buildBeveledBoxGeo(0.108, 0.092, 0.144, 0.009, 2)),
         shoeUpperMat
       ),
       0,
-      -0.020,
-      -0.004
+      -0.024,
+      -0.002
     );
 
-    // Rear heel stabilizer counter
+    // Flush rear heel stabilizer counter matching flat vertical heel in REF SIDE/BACK
     addRear(
       new THREE.Mesh(
-        trackGeo(buildBeveledBoxGeo(0.108, 0.072, 0.032, 0.008, 2)),
-        shoeTrimMat
+        trackGeo(buildBeveledBoxGeo(0.094, 0.068, 0.018, 0.006, 1)),
+        shoeMat
       ),
       0,
       -0.036,
-      -0.064
+      -0.066
     );
 
-    // Outer & inner mudguard + quarter overlay panels split across flex crease
+    // Clean soft layered horizontal mudguard & subtle collar seam matching REF SIDE
     for (const sSide of [-1, 1] as const) {
       addRear(
         new THREE.Mesh(
-          trackGeo(buildBeveledBoxGeo(0.016, 0.038, 0.122, 0.005, 1)),
+          trackGeo(buildBeveledBoxGeo(0.010, 0.022, 0.138, 0.004, 1)),
           shoeTrimMat
         ),
-        sSide * 0.066,
-        -0.056,
-        0.008
+        sSide * 0.052,
+        -0.061,
+        0.002
       );
       addFore(
         new THREE.Mesh(
-          trackGeo(buildBeveledBoxGeo(0.016, 0.036, 0.088, 0.005, 1)),
+          trackGeo(buildBeveledBoxGeo(0.010, 0.022, 0.088, 0.004, 1)),
           shoeTrimMat
         ),
-        sSide * 0.066,
-        -0.058,
-        0.104
+        sSide * 0.052,
+        -0.061,
+        0.106
       );
-
-      const quarterStripe = new THREE.Mesh(
-        trackGeo(buildBeveledBoxGeo(0.018, 0.050, 0.094, 0.005, 1)),
-        shoeMat
+      addRear(
+        new THREE.Mesh(
+          trackGeo(buildBeveledBoxGeo(0.008, 0.030, 0.096, 0.004, 1)),
+          shoeUpperMat
+        ),
+        sSide * 0.051,
+        -0.026,
+        0.012
       );
-      quarterStripe.rotation.x = -0.12;
-      addRear(quarterStripe, sSide * 0.064, -0.014, -0.010);
     }
 
-    // 4. Padded collar hugging ankle (world y top ≈ 0.175 m matching reference!) + heel pull tab
+    // 4. Padded collar hugging ankle (world y top ≈ 0.186 m) + crisp vertical heel pull tab
     addRear(
       new THREE.Mesh(
-        trackGeo(buildBeveledBoxGeo(0.126, 0.026, 0.126, 0.008, 2)),
+        trackGeo(buildBeveledBoxGeo(0.106, 0.026, 0.124, 0.007, 2)),
         shoeMat
       ),
       0,
-      0.022,
-      -0.008
+      0.018,
+      -0.010
     );
     const heelTab = new THREE.Mesh(
-      trackGeo(buildBeveledBoxGeo(0.032, 0.034, 0.018, 0.005, 1)),
-      shoeTrimMat
+      trackGeo(buildBeveledBoxGeo(0.028, 0.032, 0.014, 0.005, 1)),
+      shoeUpperMat
     );
-    heelTab.rotation.x = 0.22;
-    addRear(heelTab, 0, 0.036, -0.072);
+    heelTab.rotation.x = 0.08;
+    addRear(heelTab, 0, 0.030, -0.067);
 
-    // 5. Rounded bulbous toe box extending to world z ≈ +0.118 m (+0.168 local)
+    // 5. Chunky toe box + soft flat front toe bumper (matching REF FRONT/SIDE)
     addFore(
       new THREE.Mesh(
-        trackGeo(buildBeveledBoxGeo(0.130, 0.052, 0.114, 0.015, 3)),
+        trackGeo(buildBeveledBoxGeo(0.114, 0.048, 0.098, 0.011, 2)),
         shoeMat
       ),
       0,
-      -0.056,
-      0.111
+      -0.053,
+      0.106
     );
     addFore(
       new THREE.Mesh(
-        trackGeo(buildBeveledBoxGeo(0.136, 0.024, 0.056, 0.008, 2)),
+        trackGeo(buildBeveledBoxGeo(0.114, 0.022, 0.034, 0.007, 2)),
         shoeTrimMat
       ),
       0,
-      -0.072,
-      0.146
+      -0.065,
+      0.144
     );
 
-    // 6. Articulated puffy tongue pivoting open as heel pulls free + 4 stepped lace bars
+    // 6. Solid sloped vamp/throat wedge + twin raised chunky side eyestay flaps (zero hollow gap!)
+    const vampY0 = 0.014, vampZ0 = 0.064;
+    const vampY1 = -0.038, vampZ1 = 0.118;
+    const vampDy = vampY0 - vampY1;
+    const vampDz = vampZ1 - vampZ0;
+    const vampLen = Math.hypot(vampDy, vampDz);
+    const vampTilt = Math.atan2(vampDz, vampDy);
+    const vampCy = (vampY0 + vampY1) * 0.5;
+    const vampCz = (vampZ0 + vampZ1) * 0.5;
+    const laceNormals = { ny: Math.sin(vampTilt), nz: Math.cos(vampTilt) };
+
+    const vampCore = new THREE.Mesh(
+      trackGeo(buildBeveledBoxGeo(0.100, vampLen + 0.020, 0.068, 0.008, 2)),
+      shoeTrimMat
+    );
+    vampCore.rotation.x = -vampTilt;
+    addRear(vampCore, 0, vampCy - laceNormals.ny * 0.036, vampCz - laceNormals.nz * 0.036);
+
+    for (const eSide of [-1, 1] as const) {
+      const eyestay = new THREE.Mesh(
+        trackGeo(buildBeveledBoxGeo(0.020, vampLen + 0.010, 0.028, 0.005, 1)),
+        shoeMat
+      );
+      eyestay.rotation.x = -vampTilt;
+      addRear(eyestay, eSide * 0.044, vampCy - laceNormals.ny * 0.008, vampCz - laceNormals.nz * 0.008);
+    }
+
+    // Articulated chunky puffy tongue sitting warmly above the collar (matching REF FRONT/SIDE!)
     const shoeTonguePivot = new THREE.Group();
     shoeTonguePivot.name = side > 0 ? 'shoe_tongue_pivot_l' : 'shoe_tongue_pivot_r';
     shoeTonguePivot.position.set(0, -0.020 - flexY, 0.062 - flexZ);
     shoeRearFlex.add(shoeTonguePivot);
 
     const tongue = new THREE.Mesh(
-      trackGeo(buildBeveledBoxGeo(0.086, 0.064, 0.030, 0.009, 2)),
+      trackGeo(buildBeveledBoxGeo(0.080, 0.068, 0.030, 0.009, 2)),
       shoeMat
     );
-    tongue.position.set(0, 0.030, -0.006);
-    tongue.rotation.x = -0.26;
+    tongue.position.set(0, 0.033, -0.004);
+    tongue.rotation.x = -0.14;
     shoeTonguePivot.add(tongue);
 
-    const laceSpecs: [number, number, number, boolean][] = [
-      [ 0.004, 0.072, 0.090, true],
-      [-0.012, 0.088, 0.094, true],
-      [-0.028, 0.104, 0.098, false],
-      [-0.044, 0.120, 0.102, false],
-    ];
-    for (const [ly, lz, lw, onRear] of laceSpecs) {
+    // 7. Four crisp lace bars (tucked cleanly inside eyestay walls) + prominent proud voxel bow knot!
+    const laceBrightMat = blockMat(isYuki ? 0xe7dfee : 0xf4f6fc, 0.62);
+    const eyeletMat = blockMat(isYuki ? 0xc8c0d4 : 0xb8b8c8, 0.42);
+    for (let li = 0; li < 4; li++) {
+      const t = 0.14 + li * 0.24;
+      const ly = linearLerp(vampY0, vampY1, t);
+      const lz = linearLerp(vampZ0, vampZ1, t);
+      const lw = 0.078;
       const lace = new THREE.Mesh(
-        trackGeo(buildBeveledBoxGeo(lw, 0.012, 0.018, 0.004, 1)),
-        shoeTrimMat
+        trackGeo(buildBeveledBoxGeo(lw, 0.011, 0.026, 0.003, 1)),
+        laceBrightMat
       );
-      lace.rotation.x = -0.24;
-      if (onRear) addRear(lace, 0, ly, lz);
-      else addFore(lace, 0, ly, lz);
-      // Subtle metallic eyelet dots flanking each lace bar
-      const eyeletMat = blockMat(0xc8cbd8, 0.30);
+      lace.rotation.x = -vampTilt;
+      addRear(lace, 0, ly - laceNormals.ny * 0.008, lz - laceNormals.nz * 0.008);
+
       for (const ex of [-1, 1] as const) {
-        const eyelet = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.0052, 0.0052, 0.006, 6)), eyeletMat);
+        const eyelet = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.0038, 0.0038, 0.003, 6)), eyeletMat);
         eyelet.rotation.z = Math.PI * 0.5;
-        if (onRear) addRear(eyelet, ex * (lw * 0.5 + 0.004), ly + 0.001, lz);
-        else addFore(eyelet, ex * (lw * 0.5 + 0.004), ly + 0.001, lz);
+        addRear(eyelet, ex * 0.0545, ly - laceNormals.ny * 0.003, lz - laceNormals.nz * 0.003);
       }
+    }
+    const knotY = linearLerp(vampY0, vampY1, 0.20) + laceNormals.ny * 0.017;
+    const knotZ = linearLerp(vampZ0, vampZ1, 0.20) + laceNormals.nz * 0.017;
+    const laceKnot = new THREE.Mesh(trackGeo(buildBeveledBoxGeo(0.022, 0.016, 0.018, 0.003, 1)), laceBrightMat);
+    laceKnot.rotation.x = -vampTilt;
+    addRear(laceKnot, 0, knotY, knotZ);
+    for (const bx of [-1, 1] as const) {
+      const bowLoop = new THREE.Mesh(trackGeo(buildBeveledBoxGeo(0.032, 0.015, 0.015, 0.003, 1)), laceBrightMat);
+      bowLoop.rotation.set(-vampTilt, 0, bx * 0.34);
+      addRear(bowLoop, bx * 0.021, knotY + 0.003, knotZ - 0.001);
     }
 
     // === 8b. CRISP VOXEL-STYLE ANATOMICAL BARE FOOT & STOCKING FOOT ===
