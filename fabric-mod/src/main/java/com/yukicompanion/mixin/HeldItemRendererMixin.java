@@ -17,9 +17,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Renders animated player arms in first-person view for all 4 looping interactions:
- * Hug (both arms embracing), Headpat (right hand patting), Spank (right hand playful tap),
- * and Squeeze (both hands reaching playfully in alternating rhythm).
+ * Renders smooth animated player arms in first-person view for all 4 looping interactions:
+ * Hug (slow warm embrace), Headpat (slow gentle pat), Spank (crisp 36-tick tap),
+ * and Squeeze (steady symmetrical hands resting squarely on her chest).
  */
 @Mixin(HeldItemRenderer.class)
 public abstract class HeldItemRendererMixin {
@@ -46,43 +46,43 @@ public abstract class HeldItemRendererMixin {
 
         int mode = companion.getInteractMode();
         float t = (float) companion.getInteractTicks() + tickDelta;
-        float ramp = MathHelper.clamp(t / 6.0F, 0.0F, 1.0F);
+        float ramp = MathHelper.clamp(t / (mode == YukiEntity.INTERACT_SPANK ? 7.0F : 16.0F), 0.0F, 1.0F);
 
         if (mode == YukiEntity.INTERACT_HUG) {
-            float breathe = MathHelper.sin(t * 0.22F);
-            // Right arm wrapping inward
+            float breathe = MathHelper.sin(t * 0.095F);
+            // Right arm wrapping slowly inward
             matrices.push();
             matrices.translate(
-                    MathHelper.lerp(ramp, 0.20F, -0.20F - breathe * 0.025F),
-                    MathHelper.lerp(ramp, -0.28F, -0.02F + breathe * 0.020F),
-                    MathHelper.lerp(ramp, 0.10F, -0.14F));
+                    MathHelper.lerp(ramp, 0.20F, -0.20F - breathe * 0.016F),
+                    MathHelper.lerp(ramp, -0.28F, -0.02F + breathe * 0.012F),
+                    MathHelper.lerp(ramp, 0.10F, -0.15F));
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(26.0F * ramp));
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(10.0F * ramp));
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(12.0F * ramp));
             this.renderArmHoldingItem(matrices, vertexConsumers, light, 0.0F, 0.0F, Arm.RIGHT);
             matrices.pop();
 
-            // Left arm wrapping inward
+            // Left arm wrapping slowly inward
             matrices.push();
             matrices.translate(
-                    MathHelper.lerp(ramp, -0.20F, 0.20F + breathe * 0.025F),
-                    MathHelper.lerp(ramp, -0.28F, -0.02F + breathe * 0.020F),
-                    MathHelper.lerp(ramp, 0.10F, -0.14F));
+                    MathHelper.lerp(ramp, -0.20F, 0.20F + breathe * 0.016F),
+                    MathHelper.lerp(ramp, -0.28F, -0.02F + breathe * 0.012F),
+                    MathHelper.lerp(ramp, 0.10F, -0.15F));
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-26.0F * ramp));
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(10.0F * ramp));
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-12.0F * ramp));
             this.renderArmHoldingItem(matrices, vertexConsumers, light, 0.0F, 0.0F, Arm.LEFT);
             matrices.pop();
         } else if (mode == YukiEntity.INTERACT_HEADPAT) {
-            float pat = MathHelper.sin(t * 0.55F);
-            float sweep = MathHelper.sin(t * 0.28F);
+            float pat = MathHelper.sin(t * 0.22F);
+            float sweep = MathHelper.sin(t * 0.11F);
             matrices.push();
             matrices.translate(
-                    -0.16F + sweep * 0.07F,
-                    0.22F + pat * 0.045F,
-                    -0.22F - Math.abs(pat) * 0.03F);
+                    -0.16F + sweep * 0.045F,
+                    0.22F + pat * 0.028F,
+                    -0.23F - Math.abs(pat) * 0.018F);
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(18.0F * ramp));
-            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((-20.0F + pat * 10.0F) * ramp));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((-20.0F + pat * 6.0F) * ramp));
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(22.0F * ramp));
             this.renderArmHoldingItem(matrices, vertexConsumers, light, 0.0F, 0.0F, Arm.RIGHT);
             matrices.pop();
@@ -103,29 +103,29 @@ public abstract class HeldItemRendererMixin {
             this.renderArmHoldingItem(matrices, vertexConsumers, light, 0.0F, 0.0F, Arm.RIGHT);
             matrices.pop();
         } else if (mode == YukiEntity.INTERACT_SQUEEZE) {
-            float sqR = MathHelper.sin(t * 0.58F + (float) Math.PI * 0.85F);
-            float sqL = MathHelper.sin(t * 0.58F);
-            // Right hand reaching forward
+            // Even, symmetrical, slow gentle press squarely at chest height
+            float press = 0.5F + 0.5F * MathHelper.sin(t * 0.12F);
+            // Right hand
             matrices.push();
             matrices.translate(
-                    -0.17F - sqR * 0.025F,
-                    0.02F + sqR * 0.032F,
-                    -0.22F - (0.5F + 0.5F * sqR) * 0.075F);
-            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(18.0F * ramp));
-            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((-6.0F + sqR * 8.0F) * ramp));
-            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((8.0F + sqR * 12.0F) * ramp));
+                    MathHelper.lerp(ramp, 0.05F, -0.145F),
+                    MathHelper.lerp(ramp, -0.26F, -0.05F),
+                    MathHelper.lerp(ramp, 0.08F, -0.26F - press * 0.022F));
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(14.0F * ramp));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((-4.0F + press * 3.0F) * ramp));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(4.0F * ramp));
             this.renderArmHoldingItem(matrices, vertexConsumers, light, 0.0F, 0.0F, Arm.RIGHT);
             matrices.pop();
 
-            // Left hand reaching forward
+            // Left hand (exact mirror symmetry)
             matrices.push();
             matrices.translate(
-                    0.17F + sqL * 0.025F,
-                    0.02F + sqL * 0.032F,
-                    -0.22F - (0.5F + 0.5F * sqL) * 0.075F);
-            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-18.0F * ramp));
-            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((-6.0F + sqL * 8.0F) * ramp));
-            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((-8.0F - sqL * 12.0F) * ramp));
+                    MathHelper.lerp(ramp, -0.05F, 0.145F),
+                    MathHelper.lerp(ramp, -0.26F, -0.05F),
+                    MathHelper.lerp(ramp, 0.08F, -0.26F - press * 0.022F));
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-14.0F * ramp));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((-4.0F + press * 3.0F) * ramp));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-4.0F * ramp));
             this.renderArmHoldingItem(matrices, vertexConsumers, light, 0.0F, 0.0F, Arm.LEFT);
             matrices.pop();
         }

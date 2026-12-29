@@ -3028,6 +3028,25 @@ export function buildSculptedYukiRig(
     registerStrand(g, 'front', Math.sign(x), i * 0.65, 138, 15);
   });
 
+  if (!isSora && !isHana && !isLuna) {
+    // Signature crisp voxel pearl-lavender ribbon barrette on Yuki's right temple!
+    const yukiPin = new THREE.Group();
+    yukiPin.name = 'yuki_hair_clip';
+    yukiPin.position.set(-0.098, headH + 0.008, headD / 2 + 0.036);
+    yukiPin.rotation.set(-0.08, 0.24, 0.14);
+    const clipMain = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(0.056, 0.016, 0.010)),
+      blockMat(0xcfb8e8, 0.42)
+    );
+    const clipTrim = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(0.018, 0.018, 0.012)),
+      blockMat(0xf4eefb, 0.36)
+    );
+    clipTrim.position.set(-0.010, 0, 0.001);
+    yukiPin.add(clipMain, clipTrim);
+    hairGroup.add(yukiPin);
+  }
+
   if (isSora) {
     // Twin crossed sky-blue & silver hairpins clipped neatly on Sora's left temple bangs!
     const pinGroup = new THREE.Group();
@@ -3984,7 +4003,7 @@ export function buildSculptedYukiRig(
       -0.004
     );
 
-    // Rear heel stabilizer counter + top pull-tab loop
+    // Rear heel stabilizer counter
     addRear(
       new THREE.Mesh(
         trackGeo(buildBeveledBoxGeo(0.108, 0.072, 0.032, 0.008, 2)),
@@ -3994,12 +4013,6 @@ export function buildSculptedYukiRig(
       -0.036,
       -0.064
     );
-    const pullTab = new THREE.Mesh(
-      trackGeo(buildBeveledBoxGeo(0.032, 0.028, 0.020, 0.005, 1)),
-      shoeMat
-    );
-    pullTab.rotation.x = 0.16;
-    addRear(pullTab, 0, 0.025, -0.068);
 
     // Outer & inner mudguard + quarter overlay panels split across flex crease
     for (const sSide of [-1, 1] as const) {
@@ -4133,14 +4146,6 @@ export function buildSculptedYukiRig(
         flatShading: true,
       })
     );
-    const voxelNailMat = trackMat(
-      new THREE.MeshStandardMaterial({
-        color: 0xf4deda,
-        roughness: 0.42,
-        metalness: 0.02,
-        flatShading: true,
-      })
-    );
     const voxelStockMat = trackMat(
       new THREE.MeshStandardMaterial({
         color: PALETTE.stocking,
@@ -4217,41 +4222,9 @@ export function buildSculptedYukiRig(
     addVBox(bareFootGroup, 0.086, 0.030, 0.052, 0, -0.081, 0.064, voxelSkinMidMat, 0.005);
     addVBox(bareFootGroup, 0.080, 0.018, 0.042, 0, -0.069, 0.060, voxelSkinMat, 0.004, 0.20);
 
-    // 5. Five crisp voxel-beveled anatomical toes (big toe medial -> pinky lateral)
-    // Proportioned realistically with distal joint step & flat matte pastel nail plates!
-    const toeSpecs: { x: number; w: number; h: number; d: number; z: number; yaw: number }[] = [
-      { x: -0.0310, w: 0.0215, h: 0.0195, d: 0.038, z: 0.099, yaw:  0.03 }, // big toe (hallux)
-      { x: -0.0112, w: 0.0155, h: 0.0165, d: 0.036, z: 0.102, yaw:  0.01 }, // 2nd toe
-      { x:  0.0050, w: 0.0142, h: 0.0152, d: 0.032, z: 0.098, yaw: -0.02 }, // 3rd toe
-      { x:  0.0198, w: 0.0130, h: 0.0140, d: 0.027, z: 0.092, yaw: -0.06 }, // 4th toe
-      { x:  0.0332, w: 0.0116, h: 0.0124, d: 0.021, z: 0.085, yaw: -0.10 }, // pinky toe
-    ];
-
-    for (const t of toeSpecs) {
-      const toeX = t.x * side;
-      const toeYaw = t.yaw * side;
-      const toePivot = new THREE.Group();
-      // Exact bottom flush at y = -0.096!
-      toePivot.position.set(toeX, -0.096 + t.h / 2, t.z);
-      toePivot.rotation.set(0.03, toeYaw, 0);
-
-      // Proximal toe segment tucked cleanly into forefoot pad
-      addVBox(toePivot, t.w, t.h, t.d * 0.72, 0, 0, -t.d * 0.12, voxelSkinMidMat, 0.0028);
-      // Slightly sloped distal toe tip bevel (gives crisp real-toe profile in side view!)
-      addVBox(toePivot, t.w * 0.94, t.h * 0.86, t.d * 0.44, 0, -t.h * 0.07, t.d * 0.28, voxelSkinMat, 0.0026);
-      // Tiny dark crease facet right under root pad
-      addVBox(toePivot, t.w * 0.76, 0.003, 0.010, 0, -t.h / 2 + 0.0015, -t.d * 0.22, voxelSkinShadeMat, 0.0006);
-      // Flat matte pastel voxel toenail plate resting cleanly on top distal face
-      const nail = new THREE.Mesh(
-        trackGeo(buildBeveledBoxGeo(t.w * 0.60, 0.0024, t.d * 0.24, 0.0005, 1)),
-        voxelNailMat
-      );
-      nail.position.set(0, t.h * 0.37, t.d * 0.30);
-      nail.rotation.x = 0.08;
-      toePivot.add(nail);
-
-      bareFootGroup.add(toePivot);
-    }
+    // 5. Clean Minecraft voxel forefoot block (matching fingerless voxel hands; flat sole at -0.096)
+    addVBox(bareFootGroup, 0.084, 0.026, 0.044, 0, -0.083, 0.096, voxelSkinMidMat, 0.004);
+    addVBox(bareFootGroup, 0.076, 0.014, 0.032, 0, -0.072, 0.092, voxelSkinMat, 0.003, 0.10);
     registerPart('legs', bareFootGroup, side * 0.06, -0.14, -0.02);
 
     // === 8c. SEAMLESS VOXEL-STYLE KNIT STOCKING FOOT (100% wraps ankle, malleolus, arch & toes!) ===

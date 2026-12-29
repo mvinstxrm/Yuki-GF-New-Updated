@@ -1009,7 +1009,7 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
         this.dataTracker.set(GATHER_ACTIVE, GATHER_NONE);
         this.dataTracker.set(ACTION_MODE, ACTION_FOLLOW);
         this.neglectTicks = 0;
-        double startDistSq = (mode == INTERACT_HUG) ? 3.2D : 3.8D;
+        double startDistSq = (mode == INTERACT_HUG || mode == INTERACT_SQUEEZE) ? 2.6D : 2.9D;
         if (this.squaredDistanceTo(player) <= startDistSq) {
             startInteractionNow(player, mode);
         } else {
@@ -1041,6 +1041,12 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
         startInteractionNow(player, INTERACT_HUG);
     }
 
+    public static float computeInteractionBodyYaw(PlayerEntity player, YukiEntity companion) {
+        double dx = companion.getX() - player.getX();
+        double dz = companion.getZ() - player.getZ();
+        return (float) (Math.atan2(dz, dx) * (180.0D / Math.PI)) - 90.0F;
+    }
+
     private void faceYawTowards(double dx, double dz) {
         float targetYaw = (float) (Math.atan2(dz, dx) * (180.0D / Math.PI)) - 90.0F;
         this.setYaw(targetYaw);
@@ -1066,14 +1072,26 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
         this.dataTracker.set(INTERACT_MODE, mode);
         this.dataTracker.set(INTERACT_PLAYER, Optional.of(player.getUuid()));
 
+        double dist = Math.hypot(dx, dz);
+        double targetDist = mode == INTERACT_HUG ? 0.56D
+                : mode == INTERACT_SQUEEZE ? 0.58D
+                : mode == INTERACT_SPANK ? 0.66D
+                : 0.68D;
+        if (dist > 0.05D && (dist > targetDist + 0.06D || dist < targetDist - 0.14D)) {
+            double standX = player.getX() - (dx / dist) * targetDist;
+            double standZ = player.getZ() - (dz / dist) * targetDist;
+            this.refreshPositionAndAngles(standX, this.getY(), standZ, this.getYaw(), this.getPitch());
+        } else if (dist <= 0.05D) {
+            float yawRad = (float) Math.toRadians(player.getYaw());
+            double standX = player.getX() - Math.sin(yawRad) * targetDist;
+            double standZ = player.getZ() + Math.cos(yawRad) * targetDist;
+            this.refreshPositionAndAngles(standX, this.getY(), standZ, this.getYaw(), this.getPitch());
+        }
+        float lockYaw = computeInteractionBodyYaw(player, this);
+        player.setBodyYaw(lockYaw);
+        player.prevBodyYaw = lockYaw;
+
         if (mode == INTERACT_HUG) {
-            // Pull gently right in front of the player so 1st/3rd-person hug arms connect cleanly
-            double dist = Math.hypot(dx, dz);
-            if (dist > 0.05D && dist > 0.85D) {
-                double standX = player.getX() - (dx / dist) * 0.72D;
-                double standZ = player.getZ() - (dz / dist) * 0.72D;
-                this.refreshPositionAndAngles(standX, this.getY(), standZ, this.getYaw(), this.getPitch());
-            }
             faceYawTowards(player.getX() - this.getX(), player.getZ() - this.getZ());
             this.dataTracker.set(HUG_TICKS, 1);
             this.dataTracker.set(INTERACT_TICKS, 1);
@@ -1093,12 +1111,6 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
             }
             player.sendMessage(Text.literal("Обнимашки · нажми Shift, чтобы отпустить"), true);
         } else if (mode == INTERACT_HEADPAT) {
-            double dist = Math.hypot(dx, dz);
-            if (dist > 0.05D && dist > 1.25D) {
-                double standX = player.getX() - (dx / dist) * 0.95D;
-                double standZ = player.getZ() - (dz / dist) * 0.95D;
-                this.refreshPositionAndAngles(standX, this.getY(), standZ, this.getYaw(), this.getPitch());
-            }
             faceYawTowards(player.getX() - this.getX(), player.getZ() - this.getZ());
             this.dataTracker.set(HUG_TICKS, 0);
             this.dataTracker.set(INTERACT_TICKS, 1);
@@ -1114,13 +1126,7 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
             }
             player.sendMessage(Text.literal("Гладишь по голове · нажми Shift, чтобы остановиться"), true);
         } else if (mode == INTERACT_SPANK) {
-            // Turn her back toward the player for the playful looping tap!
-            double dist = Math.hypot(dx, dz);
-            if (dist > 0.05D && dist > 1.15D) {
-                double standX = player.getX() - (dx / dist) * 0.85D;
-                double standZ = player.getZ() - (dz / dist) * 0.85D;
-                this.refreshPositionAndAngles(standX, this.getY(), standZ, this.getYaw(), this.getPitch());
-            }
+            // Turn her back toward the player; model glances back over her shoulder with hand by her mouth
             faceYawTowards(-(player.getX() - this.getX()), -(player.getZ() - this.getZ()));
             this.dataTracker.set(HUG_TICKS, 0);
             this.dataTracker.set(INTERACT_TICKS, 1);
@@ -1135,13 +1141,7 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
             }
             player.sendMessage(Text.literal("Шлёп-шлёп · нажми Shift, чтобы остановиться"), true);
         } else if (mode == INTERACT_SQUEEZE) {
-            // Playful looping anime giggle/blush interaction facing the player
-            double dist = Math.hypot(dx, dz);
-            if (dist > 0.05D && dist > 1.05D) {
-                double standX = player.getX() - (dx / dist) * 0.80D;
-                double standZ = player.getZ() - (dz / dist) * 0.80D;
-                this.refreshPositionAndAngles(standX, this.getY(), standZ, this.getYaw(), this.getPitch());
-            }
+            // Still, blushing-only chest interaction (no laughing, steady symmetrical hands)
             faceYawTowards(player.getX() - this.getX(), player.getZ() - this.getZ());
             this.dataTracker.set(HUG_TICKS, 0);
             this.dataTracker.set(INTERACT_TICKS, 1);
@@ -1151,9 +1151,9 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
             if (this.squeezeCooldown == 0) {
                 addRelationshipPoints(6);
                 this.squeezeCooldown = 1000;
-                this.dataTracker.set(LAST_REPLY, "Хе-хе-хе! Щ-щекотно же, дурачок~!");
+                this.dataTracker.set(LAST_REPLY, "Н-не надо так... я же смущаюсь...");
             } else {
-                this.dataTracker.set(LAST_REPLY, "Ай-яй, перестань... хи-хи!");
+                this.dataTracker.set(LAST_REPLY, "М-мне так неловко... перестань...");
             }
             player.sendMessage(Text.literal("Жмякаешь · нажми Shift, чтобы остановиться"), true);
         }
@@ -1569,25 +1569,29 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
                 this.navigation.stop();
                 double adx = actor.getX() - this.getX();
                 double adz = actor.getZ() - this.getZ();
+                // Freeze player horizontal/jump velocity AND body rotation for ALL 4 interactions (head stays free!)
+                Vec3d pv = actor.getVelocity();
+                if (Math.abs(pv.x) > 0.004D || Math.abs(pv.z) > 0.004D || pv.y > 0.05D) {
+                    actor.setVelocity(0.0D, Math.min(0.0D, pv.y), 0.0D);
+                    actor.velocityModified = true;
+                }
+                float lockYaw = computeInteractionBodyYaw(actor, this);
+                actor.setBodyYaw(lockYaw);
+                actor.prevBodyYaw = lockYaw;
+
                 // Keep looping smoothly until player presses Shift!
                 int nextItk = (itk >= 100000) ? 1 : (itk + 1);
                 if (im == INTERACT_HUG) {
                     faceYawTowards(adx, adz);
                     this.dataTracker.set(HUG_TICKS, nextItk);
                     this.setTemporaryExpression(EXPR_SHY, 45);
-                    if (itk % 34 == 18 && this.getWorld() instanceof ServerWorld sw) {
-                        sw.spawnParticles(ParticleTypes.HEART, this.getX(), this.getY() + 1.68D, this.getZ(), 1, 0.18D, 0.10D, 0.18D, 0.01D);
-                    }
-                    // Freeze player horizontal & jump velocity while leaving head turning completely free
-                    Vec3d pv = actor.getVelocity();
-                    if (Math.abs(pv.x) > 0.004D || Math.abs(pv.z) > 0.004D || pv.y > 0.05D) {
-                        actor.setVelocity(0.0D, Math.min(0.0D, pv.y), 0.0D);
-                        actor.velocityModified = true;
+                    if (itk % 44 == 22 && this.getWorld() instanceof ServerWorld sw) {
+                        sw.spawnParticles(ParticleTypes.HEART, this.getX(), this.getY() + 1.68D, this.getZ(), 1, 0.16D, 0.08D, 0.16D, 0.01D);
                     }
                 } else if (im == INTERACT_HEADPAT) {
                     faceYawTowards(adx, adz);
                     this.setTemporaryExpression(EXPR_HAPPY, 45);
-                    if (itk % 24 == 12 && this.getWorld() instanceof ServerWorld sw) {
+                    if (itk % 38 == 18 && this.getWorld() instanceof ServerWorld sw) {
                         sw.spawnParticles(ParticleTypes.HEART, this.getX(), this.getY() + 1.85D, this.getZ(), 1, 0.14D, 0.08D, 0.14D, 0.01D);
                     }
                 } else if (im == INTERACT_SPANK) {
@@ -1605,12 +1609,10 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
                     }
                 } else if (im == INTERACT_SQUEEZE) {
                     faceYawTowards(adx, adz);
-                    // Alternate shy blush and playful happy laugh!
-                    int expr = ((itk / 20) % 2 == 0) ? EXPR_SHY : EXPR_HAPPY;
-                    this.setTemporaryExpression(expr, 30);
-                    if (itk % 22 == 8 && this.getWorld() instanceof ServerWorld sw) {
-                        sw.spawnParticles(ParticleTypes.NOTE, this.getX(), this.getY() + 1.78D, this.getZ(), 1, 0.18D, 0.10D, 0.18D, 0.15D);
-                        sw.spawnParticles(ParticleTypes.HEART, this.getX(), this.getY() + 1.62D, this.getZ(), 1, 0.16D, 0.08D, 0.16D, 0.01D);
+                    // Shy blushing only — no laughing, no musical note particles
+                    this.setTemporaryExpression(EXPR_SHY, 45);
+                    if (itk % 42 == 20 && this.getWorld() instanceof ServerWorld sw) {
+                        sw.spawnParticles(ParticleTypes.HEART, this.getX(), this.getY() + 1.66D, this.getZ(), 1, 0.14D, 0.06D, 0.14D, 0.01D);
                     }
                 }
                 this.dataTracker.set(INTERACT_TICKS, nextItk);
@@ -1625,7 +1627,7 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
                     ? this.getWorld().getPlayerByUuid(this.pendingInteractPlayer)
                     : (this.getOwner() instanceof PlayerEntity p ? p : null);
             if (actor != null && actor.isAlive()) {
-                double needDistSq = (this.pendingInteractMode == INTERACT_HUG) ? 3.2D : 3.8D;
+                double needDistSq = (this.pendingInteractMode == INTERACT_HUG || this.pendingInteractMode == INTERACT_SQUEEZE) ? 2.6D : 2.9D;
                 if (this.squaredDistanceTo(actor) <= needDistSq) {
                     startInteractionNow(actor, this.pendingInteractMode);
                 } else if (this.pendingInteractTicks % 10 == 0) {

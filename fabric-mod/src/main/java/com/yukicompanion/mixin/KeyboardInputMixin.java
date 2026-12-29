@@ -13,8 +13,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Freezes player movement during an active hug (keeping head turning 100% free)
- * and sends a stop packet whenever the player presses Shift during any looping interaction.
+ * Freezes player movement AND locks body rotation facing the companion during all 4 interactions
+ * (keeping head turning & third-person camera orbit 100% free), and stops on Shift.
  */
 @Mixin(KeyboardInput.class)
 public abstract class KeyboardInputMixin {
@@ -37,16 +37,18 @@ public abstract class KeyboardInputMixin {
         } else {
             yukicompanion$stopSent = false;
         }
-        if (active.getInteractMode() == YukiEntity.INTERACT_HUG) {
-            Input self = (Input) (Object) this;
-            self.movementForward = 0.0F;
-            self.movementSideways = 0.0F;
-            self.pressingForward = false;
-            self.pressingBack = false;
-            self.pressingLeft = false;
-            self.pressingRight = false;
-            self.jumping = false;
-            self.sneaking = false;
-        }
+        float lockYaw = YukiEntity.computeInteractionBodyYaw(client.player, active);
+        client.player.bodyYaw = lockYaw;
+        client.player.prevBodyYaw = lockYaw;
+
+        Input self = (Input) (Object) this;
+        self.movementForward = 0.0F;
+        self.movementSideways = 0.0F;
+        self.pressingForward = false;
+        self.pressingBack = false;
+        self.pressingLeft = false;
+        self.pressingRight = false;
+        self.jumping = false;
+        self.sneaking = false;
     }
 }
