@@ -1506,15 +1506,15 @@ public class YukiEntityModel extends EntityModel<YukiEntity> implements ModelWit
         if ((hugTicks > 0 || interactMode == YukiEntity.INTERACT_HUG) && this.handSwingProgress <= 0.0F) {
             float t = (float) Math.max(1, interactMode == YukiEntity.INTERACT_HUG ? interactTicks : hugTicks);
             float ramp = MathHelper.clamp(t / 10.0F, 0.0F, 1.0F);
-            float sway = MathHelper.sin(animationProgress * 0.14F);
+            float hugSway = MathHelper.sin(animationProgress * 0.14F);
             float squeeze = 0.5F + 0.5F * MathHelper.sin(animationProgress * 0.22F);
             if (r.spineIdx >= 0) {
                 rotX[r.spineIdx] = MathHelper.lerp(ramp, rotX[r.spineIdx], 0.14F + squeeze * 0.04F);
-                rotZ[r.spineIdx] += sway * 0.04F * ramp;
+                rotZ[r.spineIdx] += hugSway * 0.04F * ramp;
             }
             if (r.headIdx >= 0) {
                 rotX[r.headIdx] = MathHelper.lerp(ramp, rotX[r.headIdx], 0.09F + squeeze * 0.03F);
-                rotZ[r.headIdx] -= (0.18F + sway * 0.06F) * ramp;
+                rotZ[r.headIdx] -= (0.18F + hugSway * 0.06F) * ramp;
             }
             if (r.leftUpperArmIdx >= 0) {
                 rotX[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.leftUpperArmIdx], -1.38F - squeeze * 0.06F);
@@ -1579,17 +1579,17 @@ public class YukiEntityModel extends EntityModel<YukiEntity> implements ModelWit
         if (interactMode == YukiEntity.INTERACT_SQUEEZE && interactTicks > 0 && this.handSwingProgress <= 0.0F) {
             float ramp = MathHelper.clamp((float) interactTicks / 8.0F, 0.0F, 1.0F);
             float giggle = MathHelper.sin(animationProgress * 0.85F);
-            float sway = MathHelper.sin(animationProgress * 0.36F);
+            float squeezeSway = MathHelper.sin(animationProgress * 0.36F);
             if (r.pelvisIdx >= 0) posY[r.pelvisIdx] += Math.abs(giggle) * 0.014F * ramp;
             if (r.spineIdx >= 0) {
                 rotX[r.spineIdx] = MathHelper.lerp(ramp, rotX[r.spineIdx], 0.06F + giggle * 0.045F);
-                rotY[r.spineIdx] += sway * 0.12F * ramp;
-                rotZ[r.spineIdx] += sway * 0.06F * ramp;
+                rotY[r.spineIdx] += squeezeSway * 0.12F * ramp;
+                rotZ[r.spineIdx] += squeezeSway * 0.06F * ramp;
             }
             if (r.headIdx >= 0) {
                 rotX[r.headIdx] = MathHelper.lerp(ramp, rotX[r.headIdx], 0.08F + giggle * 0.07F);
                 rotY[r.headIdx] += MathHelper.sin(animationProgress * 0.42F) * 0.18F * ramp;
-                rotZ[r.headIdx] += (0.12F + sway * 0.08F) * ramp;
+                rotZ[r.headIdx] += (0.12F + squeezeSway * 0.08F) * ramp;
             }
             if (r.leftShoulderIdx >= 0) rotZ[r.leftShoulderIdx] -= (0.08F + Math.abs(giggle) * 0.06F) * ramp;
             if (r.rightShoulderIdx >= 0) rotZ[r.rightShoulderIdx] += (0.08F + Math.abs(giggle) * 0.06F) * ramp;

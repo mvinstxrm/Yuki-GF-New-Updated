@@ -1020,3 +1020,25 @@ fabric-mod/.github/workflows/build.yml):
      модели стали легче и чище (~`-4600` трис и ~`-250 КБ` на каждую).
    - Бинарная проверка `.bin` ригов: `badParent = 0`, `nanCount = 0`, `part0 = 0`, `rem = 0`.
    - Сборка и проверка типов (`compile_applet` + `lint_applet`): успешно.
+
+================================================================================
+ОБНОВЛЕНИЕ #27 (v1.7.2) — ФИКС ОШИБКИ КОМПИЛЯЦИИ :compileJava В GITHUB ACTIONS
+================================================================================
+
+1. ПРИЧИНА ОШИБКИ (по логам GitHub Actions `Build Fabric Mod JAR`):
+   - В `YukiEntityModel.java` внутри метода `setAngles(YukiEntity,float,float,float,float,float)`
+     локальная переменная `float sway` уже объявлена на строке `132`, а затем
+     повторно объявлялась во вложенных `if`-блоках:
+     * строка `476` (блок анимации обнимашек): `error: variable sway is already defined`
+     * строка `549` (блок анимации «Жмякать»): `error: variable sway is already defined`
+   - Все остальные `31` Java-файл и миксины успешно прошли компиляцию в Gradle
+     (только предупреждение о deprecated API в `WardrobeBlock.java`).
+
+2. ИСПРАВЛЕНИЕ (`src/mod/modFiles.ts` -> `fabric-mod/`):
+   - Переименованы конфликтующие переменные в шаблоне `YukiEntityModel.java`:
+     * `sway` (обнимашки, стр. `476`) -> `hugSway`
+     * `sway` («Жмякать», стр. `549`) -> `squeezeSway`
+   - Выполнен переэкспорт проекта мода через `npx tsx scripts/export-mod.ts`.
+   - Повторная проверка дублей локальных переменных в `YukiEntityModel.java`: `0`.
+   - Веб-сборка и проверка типов (`compile_applet` + `lint_applet`): успешно.
+
