@@ -1,0 +1,40 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "front_lo": "yukicompanion:block/wardrobe_front_lower",
+    "front_hi": "yukicompanion:block/wardrobe_front_upper",
+    "side": "yukicompanion:block/wardrobe_side",
+    "top": "yukicompanion:block/wardrobe_top"
+  },
+  "elements": [
+    {
+      "from": [0.5, 0, 2],
+      "to": [15.5, 10, 15],
+      "faces": {
+        "north": { "texture": "#front_lo" },
+        "south": { "texture": "#side" },
+        "west": { "texture": "#side" },
+        "east": { "texture": "#side" },
+        "down": { "texture": "#top" }
+      }
+    },
+    {
+      "from": [0.5, 10, 2],
+      "to": [15.5, 20, 15],
+      "faces": {
+        "north": { "texture": "#front_hi" },
+        "south": { "texture": "#side" },
+        "west": { "texture": "#side" },
+        "east": { "texture": "#side" },
+        "up": { "texture": "#top" }
+      }
+    }
+  ],
+  "display": {
+    "gui": { "rotation": [24, 145, 0], "translation": [0, -1, 0], "scale": [0.52, 0.52, 0.52] },
+    "ground": { "translation": [0, 2, 0], "scale": [0.35, 0.35, 0.35] },
+    "fixed": { "rotation": [0, 180, 0], "scale": [0.45, 0.45, 0.45] },
+    "thirdperson_righthand": { "rotation": [75, 45, 0], "translation": [0, 2, 0], "scale": [0.32, 0.32, 0.32] },
+    "firstperson_righthand": { "rotation": [0, 135, 0], "translation": [0, 0, 0], "scale": [0.35, 0.35, 0.35] }
+  }
+}

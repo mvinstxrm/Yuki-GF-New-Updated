@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "yukicompanion",
+  "version": "${version}",
+  "name": "Yuki Companion",
+  "description": "Adds four distinct sculpted anime companions (Yuki, Sarah, Hana, Luna) with unique heights, silhouettes, personalities, dynamic hair & skirt physics, custom 2-block Wardrobe, fitted 3D armor, and rich AI.",
+  "authors": ["YukiCompanion"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.yukicompanion.YukiCompanionMod"
+    ],
+    "client": [
+      "com.yukicompanion.client.YukiCompanionClient"
+    ]
+  },
+  "mixins": [
+    "yukicompanion.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}

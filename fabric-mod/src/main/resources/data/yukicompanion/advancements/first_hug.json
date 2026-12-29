@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:pink_tulip"
+    },
+    "title": {
+      "translate": "advancement.yukicompanion.first_hug.title"
+    },
+    "description": {
+      "translate": "advancement.yukicompanion.first_hug.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "yukicompanion:first_gift"
+}

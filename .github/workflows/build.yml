@@ -1,0 +1,63 @@
+name: Build Yuki Companion Mod (Fabric 1.20.1)
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: fabric-mod
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Fabric Mod JAR
+        run: gradle build --no-daemon
+
+      - name: List Built JARs
+        run: ls -lh build/libs/
+
+      - name: Upload Mod JAR Artifact
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: yuki-companion-fabric-1.20.1-v1.6.0
+          retention-days: 3
+          path: |
+            fabric-mod/build/libs/*.jar
+            !fabric-mod/build/libs/*-sources.jar
+            !fabric-mod/build/libs/*-dev.jar
+
+      - name: Publish GitHub Release (Tag or Main)
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.6.0' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/v') && format('Yuki Companion {0} (Fabric 1.20.1)', github.ref_name) || 'Yuki Companion v1.6.0 (Fabric 1.20.1)' }}
+          files: |
+            fabric-mod/build/libs/*.jar
+            !fabric-mod/build/libs/*-sources.jar
+            !fabric-mod/build/libs/*-dev.jar
+          generate_release_notes: true

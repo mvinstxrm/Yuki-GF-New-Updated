@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "yukicompanion:yuki_spawn_egg"
+    },
+    "title": {
+      "translate": "advancement.yukicompanion.root.title"
+    },
+    "description": {
+      "translate": "advancement.yukicompanion.root.desc"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "minecraft:textures/block/calcite.png"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

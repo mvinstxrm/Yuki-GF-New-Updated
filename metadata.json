@@ -1,0 +1,6 @@
+{
+  "name": "Концепт компаньона Minecraft",
+  "description": "Превью внешнего вида девушки-компаньона для мода Minecraft на базе тонкой модели Алекс.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

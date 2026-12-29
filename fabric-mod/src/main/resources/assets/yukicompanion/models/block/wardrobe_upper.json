@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "yukicompanion:block/wardrobe_side",
+    "front": "yukicompanion:block/wardrobe_front_upper",
+    "side": "yukicompanion:block/wardrobe_side",
+    "top": "yukicompanion:block/wardrobe_top"
+  },
+  "elements": [
+    {
+      "from": [0.5, 0, 2],
+      "to": [15.5, 16, 15],
+      "faces": {
+        "north": { "texture": "#front", "cullface": "north" },
+        "south": { "texture": "#side" },
+        "west": { "texture": "#side" },
+        "east": { "texture": "#side" },
+        "up": { "texture": "#top", "cullface": "up" },
+        "down": { "texture": "#top" }
+      }
+    }
+  ]
+}
