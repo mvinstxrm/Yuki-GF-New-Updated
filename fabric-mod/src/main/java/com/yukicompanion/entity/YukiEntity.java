@@ -95,6 +95,7 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
     public static final int INTERACT_HEADPAT = 2;
     public static final int INTERACT_SPANK = 3;
     public static final int INTERACT_SQUEEZE = 4;
+    public static final int INTERACT_THIGH_STROKE = 5;
 
     public static final int GATHER_NONE = 0;
     public static final int GATHER_FOOD = 1;
@@ -205,6 +206,7 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
     private int headpatCooldown = 0;
     private int spankCooldown = 0;
     private int squeezeCooldown = 0;
+    private int thighStrokeCooldown = 0;
     private boolean spankImpactDone = false;
     private boolean clientWasGathering = false;
     private int togetherSubTicks = 0;
@@ -998,7 +1000,7 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
         this.dataTracker.set(GATHER_ACTIVE, GATHER_NONE);
         this.dataTracker.set(ACTION_MODE, ACTION_FOLLOW);
         this.neglectTicks = 0;
-        double startDistSq = (mode == INTERACT_HUG || mode == INTERACT_SQUEEZE) ? 2.6D : 2.9D;
+        double startDistSq = (mode == INTERACT_HUG || mode == INTERACT_SQUEEZE || mode == INTERACT_THIGH_STROKE) ? 2.6D : 2.9D;
         if (this.squaredDistanceTo(player) <= startDistSq) {
             startInteractionNow(player, mode);
         } else {
@@ -1026,6 +1028,10 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
         queueInteraction(player, INTERACT_SQUEEZE);
     }
 
+    public void requestThighStroke(PlayerEntity player) {
+        queueInteraction(player, INTERACT_THIGH_STROKE);
+    }
+
     private void startHugNow(PlayerEntity player) {
         startInteractionNow(player, INTERACT_HUG);
     }
@@ -1046,6 +1052,14 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
         this.prevHeadYaw = targetYaw;
     }
 
+    public static double getInteractTargetDist(int mode) {
+        return mode == INTERACT_HUG ? 0.45D
+                : mode == INTERACT_SQUEEZE ? 0.67D
+                : mode == INTERACT_SPANK ? 0.56D
+                : mode == INTERACT_THIGH_STROKE ? 0.80D
+                : 0.46D;
+    }
+
     private void startInteractionNow(PlayerEntity player, int mode) {
         this.hugPendingTicks = 0;
         this.pendingInteractMode = INTERACT_NONE;
@@ -1062,10 +1076,7 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
         this.dataTracker.set(INTERACT_PLAYER, Optional.of(player.getUuid()));
 
         double dist = Math.hypot(dx, dz);
-        double targetDist = mode == INTERACT_HUG ? 0.56D
-                : mode == INTERACT_SQUEEZE ? 0.58D
-                : mode == INTERACT_SPANK ? 0.66D
-                : 0.68D;
+        double targetDist = getInteractTargetDist(mode);
         if (dist > 0.05D && (dist > targetDist + 0.06D || dist < targetDist - 0.14D)) {
             double standX = player.getX() - (dx / dist) * targetDist;
             double standZ = player.getZ() - (dz / dist) * targetDist;
@@ -1145,6 +1156,22 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
                 this.dataTracker.set(LAST_REPLY, "М-мне так неловко... перестань...");
             }
             player.sendMessage(Text.literal("Жмякаешь · нажми Shift, чтобы остановиться"), true);
+        } else if (mode == INTERACT_THIGH_STROKE) {
+            // Romantic kneeling bare-thigh caress right beneath the pleated skirt edge (above stocking cuff)
+            faceYawTowards(player.getX() - this.getX(), player.getZ() - this.getZ());
+            this.dataTracker.set(HUG_TICKS, 0);
+            this.dataTracker.set(INTERACT_TICKS, 1);
+            this.dataTracker.set(MOOD, 1);
+            this.setTemporaryExpression(EXPR_SHY, 80);
+            this.spawnHeartParticles();
+            if (this.thighStrokeCooldown == 0) {
+                addRelationshipPoints(18);
+                this.thighStrokeCooldown = 1100;
+                this.dataTracker.set(LAST_REPLY, "А-ах... т-ты так нежно гладишь... у меня аж дыхание перехватило...");
+            } else {
+                this.dataTracker.set(LAST_REPLY, "М-мне так тепло и стыдно... только смотри мне в глаза...");
+            }
+            player.sendMessage(Text.literal("По бедру · нажми Shift, чтобы остановиться"), true);
         }
     }
 
@@ -1528,6 +1555,7 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
         if (this.headpatCooldown > 0) this.headpatCooldown--;
         if (this.spankCooldown > 0) this.spankCooldown--;
         if (this.squeezeCooldown > 0) this.squeezeCooldown--;
+        if (this.thighStrokeCooldown > 0) this.thighStrokeCooldown--;
         if (this.greetCooldown > 0) this.greetCooldown--;
 
         for (int i = 0; i < 6; i++) {
@@ -1568,6 +1596,17 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
                 actor.setBodyYaw(lockYaw);
                 actor.prevBodyYaw = lockYaw;
 
+                // Keep exact saved interaction distance strictly locked every tick (no drift/pushback)
+                double curDist = Math.hypot(adx, adz);
+                double wantDist = getInteractTargetDist(im);
+                if (curDist > 0.04D && Math.abs(curDist - wantDist) > 0.025D) {
+                    double lockX = actor.getX() - (adx / curDist) * wantDist;
+                    double lockZ = actor.getZ() - (adz / curDist) * wantDist;
+                    this.refreshPositionAndAngles(lockX, this.getY(), lockZ, this.getYaw(), this.getPitch());
+                    adx = actor.getX() - this.getX();
+                    adz = actor.getZ() - this.getZ();
+                }
+
                 // Keep looping smoothly until player presses Shift!
                 int nextItk = (itk >= 100000) ? 1 : (itk + 1);
                 if (im == INTERACT_HUG) {
@@ -1603,6 +1642,14 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
                     if (itk % 42 == 20 && this.getWorld() instanceof ServerWorld sw) {
                         sw.spawnParticles(ParticleTypes.HEART, this.getX(), this.getY() + 1.66D, this.getZ(), 1, 0.14D, 0.06D, 0.14D, 0.01D);
                     }
+                } else if (im == INTERACT_THIGH_STROKE) {
+                    faceYawTowards(adx, adz);
+                    this.setTemporaryExpression(EXPR_SHY, 45);
+                    // Soft heart particles synced with the tender linger right beneath her skirt edge (64-tick cycle)
+                    int sp = (itk - 1) % 64;
+                    if ((sp == 28 || sp == 36) && this.getWorld() instanceof ServerWorld sw) {
+                        sw.spawnParticles(ParticleTypes.HEART, this.getX(), this.getY() + 1.56D, this.getZ(), 1, 0.16D, 0.08D, 0.16D, 0.01D);
+                    }
                 }
                 this.dataTracker.set(INTERACT_TICKS, nextItk);
             }
@@ -1616,7 +1663,7 @@ public class YukiEntity extends TameableEntity implements ExtendedScreenHandlerF
                     ? this.getWorld().getPlayerByUuid(this.pendingInteractPlayer)
                     : (this.getOwner() instanceof PlayerEntity p ? p : null);
             if (actor != null && actor.isAlive()) {
-                double needDistSq = (this.pendingInteractMode == INTERACT_HUG || this.pendingInteractMode == INTERACT_SQUEEZE) ? 2.6D : 2.9D;
+                double needDistSq = (this.pendingInteractMode == INTERACT_HUG || this.pendingInteractMode == INTERACT_SQUEEZE || this.pendingInteractMode == INTERACT_THIGH_STROKE) ? 2.6D : 2.9D;
                 if (this.squaredDistanceTo(actor) <= needDistSq) {
                     startInteractionNow(actor, this.pendingInteractMode);
                 } else if (this.pendingInteractTicks % 10 == 0) {

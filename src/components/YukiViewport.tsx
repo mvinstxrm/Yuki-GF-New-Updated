@@ -30,6 +30,7 @@ import { generateSoraFaceCanvases } from '../mod/soraTextures';
 import { generateHanaFaceCanvases } from '../mod/hanaTextures';
 import { generateLunaFaceCanvases } from '../mod/lunaTextures';
 import {
+  DEFAULT_INTERACT_TUNING,
   YukiPhysicsState,
   applyPartInspection,
   evaluateAnimePose,
@@ -37,6 +38,7 @@ import {
   getSitContextMood,
   updateYukiRigPhysics,
   type AnimationId,
+  type InteractTuningMap,
 } from '../mod/physicsAndAnim';
 import { buildSteveRig } from '../mod/steveRig';
 import {
@@ -72,6 +74,7 @@ export interface YukiViewportProps {
   steveOrbit: boolean;
   outfit?: WardrobeOutfit;
   showWardrobeProp?: boolean;
+  interactTuning?: InteractTuningMap;
 }
 
 const isSoftwareGl = (() => {
@@ -383,6 +386,7 @@ export default function YukiViewport({
   steveOrbit = false,
   outfit,
   showWardrobeProp = false,
+  interactTuning = DEFAULT_INTERACT_TUNING,
 }: YukiViewportProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -406,6 +410,7 @@ export default function YukiViewport({
     steveOrbit,
     outfit: outfit ?? getDefaultOutfit(character === 'sora' ? 'sara' : 'yuki'),
     showWardrobeProp,
+    interactTuning,
   });
   const cameraDirtyRef = useRef(false);
   const lastTriggerRef = useRef(blinkTrigger);
@@ -432,6 +437,7 @@ export default function YukiViewport({
     const wardrobeChar = character === 'sora' ? 'sara' : character;
     stateRef.current.outfit = outfit ?? getDefaultOutfit(wardrobeChar);
     stateRef.current.showWardrobeProp = showWardrobeProp;
+    stateRef.current.interactTuning = interactTuning;
   }, [
     character,
     animation,
@@ -450,6 +456,7 @@ export default function YukiViewport({
     steveOrbit,
     outfit,
     showWardrobeProp,
+    interactTuning,
   ]);
 
   useEffect(() => {
@@ -899,9 +906,20 @@ export default function YukiViewport({
       let desiredFace: FaceExpressionId = 'idle';
       if (st.expression === 'auto') {
         if (st.animation === 'attack') desiredFace = 'combat';
-        else if (st.animation === 'wave' || st.animation === 'jump' || st.animation === 'twirl')
+        else if (
+          st.animation === 'wave' ||
+          st.animation === 'jump' ||
+          st.animation === 'twirl' ||
+          st.animation === 'headpat'
+        )
           desiredFace = 'happy';
-        else if (st.animation === 'hug') desiredFace = 'shy';
+        else if (
+          st.animation === 'hug' ||
+          st.animation === 'spank' ||
+          st.animation === 'squeeze' ||
+          st.animation === 'thigh_stroke'
+        )
+          desiredFace = 'shy';
         else if (st.animation === 'takeoff_shoes') desiredFace = 'shy';
         else if (st.animation === 'takeoff_stockings') {
           const cy = (animElapsed / 18.5) % 1.0;
@@ -931,9 +949,15 @@ export default function YukiViewport({
       const alignNeutral =
         (isYuki && st.showRefOverlay && st.animation === 'idle') || st.explodeAmount > 0.02;
 
-      // Update classic Minecraft Steve position, walk swing, or tender hug embrace!
-      const isHug = st.animation === 'hug' && !alignNeutral;
-      const steveActive = (st.showSteve || isHug) && !alignNeutral;
+      // Update classic Minecraft Steve position, walk swing, or exact 4-mode interaction poses!
+      const isInteract =
+        (st.animation === 'hug' ||
+          st.animation === 'headpat' ||
+          st.animation === 'spank' ||
+          st.animation === 'squeeze' ||
+          st.animation === 'thigh_stroke') &&
+        !alignNeutral;
+      const steveActive = (st.showSteve || isInteract) && !alignNeutral;
       steve.root.visible = steveActive;
       steveShadow.visible = steveActive;
       let steveSpeed = 0;
@@ -942,9 +966,10 @@ export default function YukiViewport({
         let targetX = 0;
         let targetZ = 1.4;
         let targetRy = Math.PI;
-        if (isHug) {
+        if (isInteract) {
+          const tune = st.interactTuning[st.animation as keyof InteractTuningMap];
           targetX = 0.0;
-          targetZ = 0.46;
+          targetZ = tune.dist;
           targetRy = Math.PI;
         } else {
           if (st.steveOrbit) {
@@ -957,8 +982,8 @@ export default function YukiViewport({
           targetRy = Math.atan2(-targetX, -targetZ);
         }
 
-        steve.root.position.x = THREE.MathUtils.damp(steve.root.position.x, targetX, 5.5, dt);
-        steve.root.position.z = THREE.MathUtils.damp(steve.root.position.z, targetZ, 5.5, dt);
+        steve.root.position.x = THREE.MathUtils.damp(steve.root.position.x, targetX, isInteract ? 16 : 5.5, dt);
+        steve.root.position.z = THREE.MathUtils.damp(steve.root.position.z, targetZ, isInteract ? 16 : 5.5, dt);
         const dxS = steve.root.position.x - stevePrevX;
         const dzS = steve.root.position.z - stevePrevZ;
         steveSpeed = Math.hypot(dxS, dzS) / Math.max(0.001, dt);
@@ -969,20 +994,85 @@ export default function YukiViewport({
         let dRy = targetRy - steve.root.rotation.y;
         while (dRy > Math.PI) dRy -= Math.PI * 2;
         while (dRy < -Math.PI) dRy += Math.PI * 2;
-        steve.root.rotation.y += dRy * Math.min(1, dt * 6.5);
+        steve.root.rotation.y += dRy * Math.min(1, dt * (isInteract ? 16 : 6.5));
 
-        if (isHug) {
-          // Warm classic embrace: use YXZ Euler order so arms swing forward & curve INWARD around Yuki's back!
-          const hugSway = Math.sin(elapsed * 1.45) * 0.02;
-          steve.leftArm.rotation.order = 'YXZ';
-          steve.rightArm.rotation.order = 'YXZ';
-          steve.leftArm.rotation.set(-1.30, -0.38 + hugSway, 0.04);
-          steve.rightArm.rotation.set(-1.30, 0.38 - hugSway, -0.04);
-          steve.leftLeg.rotation.x = 0;
-          steve.rightLeg.rotation.x = 0;
-          steve.head.rotation.set(-0.18, -0.20, -0.06 + hugSway * 0.5);
+        if (isInteract) {
+          const tune = st.interactTuning[st.animation as keyof InteractTuningMap];
+          steve.leftLeg.rotation.set(0, 0, 0);
+          steve.rightLeg.rotation.set(0, 0, 0);
+          if (st.animation === 'hug') {
+            const sq = Math.pow(0.5 + 0.5 * Math.sin(elapsed * 1.9), 1.35);
+            const swayH = Math.sin(elapsed * 1.2);
+            steve.setMcBody(tune.bodyPitch + sq * 0.03);
+            steve.setMcArm(steve.rightArm, tune.armPitch - sq * 0.055, -tune.armYaw - sq * 0.04, tune.armRoll);
+            steve.setMcArm(steve.leftArm, tune.armPitch - sq * 0.055, tune.armYaw + sq * 0.04, -tune.armRoll);
+            steve.head.rotation.set(-0.15 - sq * 0.025, -0.18 + swayH * 0.05, -0.05);
+          } else if (st.animation === 'headpat') {
+            const pat = Math.sin(elapsed * 4.0);
+            const sweep = Math.sin(elapsed * 2.0);
+            steve.setMcBody(tune.bodyPitch);
+            steve.setMcArm(steve.rightArm, tune.armPitch + pat * 0.075, tune.armYaw, tune.armRoll + sweep * 0.09);
+            steve.setMcArm(steve.leftArm, 0, 0, 0);
+            steve.head.rotation.set(0.10, sweep * 0.05, 0);
+          } else if (st.animation === 'spank') {
+            const u = (elapsed / 1.8) % 1.0; // exact 36-tick cycle
+            const strike =
+              u < 0.27
+                ? -Math.sin((u / 0.27) * Math.PI * 0.5) * 0.72
+                : u < 0.42
+                  ? Math.sin(((u - 0.27) / 0.15) * Math.PI * 0.5) * 1.15
+                  : Math.cos(((u - 0.42) / 0.22) * Math.PI * 0.5) * 1.15 * Math.max(0, 1 - (u - 0.42) / 0.22);
+            const fwd = Math.max(0, strike);
+            steve.setMcBody(tune.bodyPitch * Math.max(0.18, fwd));
+            steve.setMcArm(steve.rightArm, tune.armPitch - strike * 0.24, tune.armYaw - fwd * 0.04, tune.armRoll);
+            steve.setMcArm(steve.leftArm, 0, 0, 0);
+            steve.head.rotation.set(0.24 + fwd * 0.04, 0, 0);
+          } else if (st.animation === 'squeeze') {
+            const sqWave = 0.5 + 0.5 * Math.sin(elapsed * 1.9);
+            const pressHold = THREE.MathUtils.smoothstep(sqWave, 0.18, 0.82);
+            steve.setMcBody(tune.bodyPitch + pressHold * 0.014);
+            steve.setMcArm(steve.rightArm, tune.armPitch - pressHold * 0.042, -tune.armYaw, -tune.armRoll);
+            steve.setMcArm(steve.leftArm, tune.armPitch - pressHold * 0.042, tune.armYaw, tune.armRoll);
+            steve.head.rotation.set(0.12 + pressHold * 0.02, 0, 0);
+          } else if (st.animation === 'thigh_stroke') {
+            // Smooth romantic one-knee kneel with silky vertical bare-thigh caress (exact 64-tick cycle)
+            const P = 1.80 / 32;
+            const u = (elapsed / 3.2) % 1.0;
+            const stroke =
+              u < 0.42
+                ? 0.5 - 0.5 * Math.cos((u / 0.42) * Math.PI)
+                : u < 0.62
+                  ? 0.96 + 0.04 * Math.sin(((u - 0.42) / 0.20) * Math.PI * 2.0)
+                  : u < 0.94
+                    ? 0.5 + 0.5 * Math.cos(((u - 0.62) / 0.32) * Math.PI)
+                    : 0;
+            steve.root.position.y = THREE.MathUtils.damp(steve.root.position.y, -0.28, 12, dt);
+            steve.head.position.set(0, 23.6 * P, 0.045);
+            steve.rightArm.position.set(-5 * P, 22.2 * P, 0.045);
+            steve.leftArm.position.set(5 * P, 22.2 * P, 0.045);
+            steve.rightLeg.rotation.set(-0.88, 0, 0);
+            steve.leftLeg.rotation.set(1.02, 0, 0);
+            steve.setMcBody(tune.bodyPitch + stroke * 0.025);
+            // Right hand glides softly from stocking cuff UP across bare thigh right under pleated skirt edge!
+            steve.setMcArm(
+              steve.rightArm,
+              tune.armPitch - stroke * 0.28,
+              tune.armYaw + stroke * 0.04,
+              tune.armRoll
+            );
+            // Left hand tenderly steadies her outer right thigh/stocking edge
+            steve.setMcArm(steve.leftArm, -1.04 - stroke * 0.02, 0.24, -0.04);
+            // Head looks warmly straight UP into Yuki's blushing eyes
+            steve.head.rotation.set(-0.34 - stroke * 0.025, 0.04, 0);
+          }
         } else {
           // Classic Steve walk swing when orbiting or moving, calm breathing stand otherwise
+          const P = 1.80 / 32;
+          steve.root.position.y = THREE.MathUtils.damp(steve.root.position.y, 0, 12, dt);
+          steve.head.position.set(0, 24 * P, 0);
+          steve.rightArm.position.set(-5 * P, 22 * P, 0);
+          steve.leftArm.position.set(5 * P, 22 * P, 0);
+          steve.setMcBody(0);
           steve.leftArm.rotation.order = 'XYZ';
           steve.rightArm.rotation.order = 'XYZ';
           const walkAmt = THREE.MathUtils.clamp(steveSpeed / 0.45, 0, 1);
@@ -992,6 +1082,13 @@ export default function YukiViewport({
           steve.leftLeg.rotation.x = -sw * 0.85;
           steve.rightLeg.rotation.x = sw * 0.85;
           steve.head.rotation.set(0, Math.sin(elapsed * 0.6) * 0.08 * (1 - walkAmt), 0);
+        }
+        if (isInteract && st.animation !== 'thigh_stroke') {
+          const P = 1.80 / 32;
+          steve.root.position.y = THREE.MathUtils.damp(steve.root.position.y, 0, 12, dt);
+          steve.head.position.set(0, 24 * P, 0);
+          steve.rightArm.position.set(-5 * P, 22 * P, 0);
+          steve.leftArm.position.set(5 * P, 22 * P, 0);
         }
 
         steveShadow.position.x = steve.root.position.x;
@@ -1011,7 +1108,13 @@ export default function YukiViewport({
         isBedAnim
           ? animElapsed
           : elapsed;
-      const pose = evaluateAnimePose(st.animation, poseTime, alignNeutral);
+      const pose = evaluateAnimePose(
+        st.animation,
+        poseTime,
+        alignNeutral,
+        st.interactTuning,
+        activeChar === 'hana'
+      );
       // Update part visibility & explode offsets FIRST so physics grounding and shoe slip offsets stay intact
       applyPartInspection(rig, phys, st.explodeAmount, st.partVisibility, dt);
       if (!alignNeutral && st.outfit) {
@@ -1030,7 +1133,7 @@ export default function YukiViewport({
         {
           targetWorldPos: steveActive ? _steveHeadWorld : null,
           enabled: steveActive,
-          activeHug: isHug,
+          activeHug: isInteract,
         }
       );
       contactShadow.scale.setScalar(pose.shadowScale);

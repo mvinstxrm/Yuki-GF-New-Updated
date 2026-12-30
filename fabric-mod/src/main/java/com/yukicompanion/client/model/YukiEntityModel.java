@@ -153,6 +153,12 @@ public class YukiEntityModel extends EntityModel<YukiEntity> implements ModelWit
         // Update rare randomized idle/sit gesture timer (disabled while sleeping, talking, or interacting!)
         phys.updateRareGesture(animationProgress, sitting,
                 bedMode > 0 || speedFactor >= 0.05F || this.handSwingProgress > 0.0F || greetTicks > 0 || inspectTicks > 0 || hugTicks > 0 || talkTicks > 0 || interactMode != YukiEntity.INTERACT_NONE);
+        boolean allowChestGlance = !sitting && bedMode == 0 && speedFactor < 0.05F
+                && this.handSwingProgress <= 0.0F && hugTicks == 0 && greetTicks == 0
+                && talkTicks == 0 && inspectTicks == 0
+                && (interactMode == YukiEntity.INTERACT_NONE || interactMode == YukiEntity.INTERACT_SQUEEZE);
+        phys.updateChestGlance(animationProgress, allowChestGlance);
+        boolean isHana = (variant == 2);
         int g = phys.activeGesture;
         float gw = phys.gestureWeight;
         float gt = phys.gestureTime;
@@ -234,6 +240,14 @@ public class YukiEntityModel extends EntityModel<YukiEntity> implements ModelWit
             rotY[r.headIdx] = -headYawRad;
             rotX[r.headIdx] = headPitchRad + breath * 0.010F;
             rotZ[r.headIdx] = sway * 0.007F;
+        }
+        // Occasional irregular glance down at her own chest in calm standing idle
+        if (interactMode == YukiEntity.INTERACT_NONE && phys.chestGlanceWeight > 0.001F) {
+            if (r.neckIdx >= 0) rotX[r.neckIdx] += phys.chestGlanceWeight * 0.09F;
+            if (r.headIdx >= 0) {
+                rotX[r.headIdx] += phys.chestGlanceWeight * 0.34F;
+                rotZ[r.headIdx] += phys.chestGlanceWeight * 0.035F * phys.chestGlanceSide;
+            }
         }
 
         if (sitting) {
@@ -469,136 +483,228 @@ public class YukiEntityModel extends EntityModel<YukiEntity> implements ModelWit
             }
         }
 
+        phys.spankRearKick = 0.0F;
+        phys.skirtSideLift = 0.0F;
+
         // Warm slow looping hug animation (runs until player presses Shift)
         if ((hugTicks > 0 || interactMode == YukiEntity.INTERACT_HUG) && this.handSwingProgress <= 0.0F) {
             float t = (float) Math.max(1, interactMode == YukiEntity.INTERACT_HUG ? interactTicks : hugTicks);
             float ramp = MathHelper.clamp(t / 18.0F, 0.0F, 1.0F);
             float hugSway = MathHelper.sin(animationProgress * 0.06F);
-            float squeeze = 0.5F + 0.5F * MathHelper.sin(animationProgress * 0.095F);
+            float hugWave = 0.5F + 0.5F * MathHelper.sin(animationProgress * 0.095F);
+            float sqHold = (float) Math.pow(hugWave, 1.35D);
+            float hugSigh = MathHelper.sin(animationProgress * 0.095F - 0.8F);
+            float altL = 0.5F + 0.5F * MathHelper.sin(animationProgress * 0.095F - 0.35F);
+            float altR = 0.5F + 0.5F * MathHelper.sin(animationProgress * 0.095F + 0.35F);
+            if (r.pelvisIdx >= 0) {
+                posY[r.pelvisIdx] -= sqHold * 0.008F * ramp;
+                rotZ[r.pelvisIdx] += hugSway * 0.014F * ramp;
+            }
             if (r.spineIdx >= 0) {
-                rotX[r.spineIdx] = MathHelper.lerp(ramp, rotX[r.spineIdx], 0.14F + squeeze * 0.03F);
-                rotZ[r.spineIdx] += hugSway * 0.025F * ramp;
+                rotX[r.spineIdx] = MathHelper.lerp(ramp, rotX[r.spineIdx], 0.14F + sqHold * 0.036F);
+                rotY[r.spineIdx] += hugSway * 0.024F * ramp;
+                rotZ[r.spineIdx] += hugSway * 0.028F * ramp;
+            }
+            if (r.chestIdx >= 0) {
+                rotX[r.chestIdx] += hugSigh * 0.022F * ramp;
             }
             if (r.headIdx >= 0) {
-                rotX[r.headIdx] = MathHelper.lerp(ramp, rotX[r.headIdx], 0.09F + squeeze * 0.02F);
-                rotZ[r.headIdx] -= (0.16F + hugSway * 0.035F) * ramp;
+                rotX[r.headIdx] = MathHelper.lerp(ramp, rotX[r.headIdx], 0.08F + sqHold * 0.042F);
+                rotY[r.headIdx] = MathHelper.lerp(ramp, rotY[r.headIdx], 0.44F + hugSway * 0.04F);
+                rotZ[r.headIdx] = MathHelper.lerp(ramp, rotZ[r.headIdx], -0.22F - hugSway * 0.032F - sqHold * 0.03F);
+            }
+            // Yuki's arms wrap HIGHER around the player's shoulders (zero clip with player's waist-hugging arms)
+            if (r.leftUpperArmIdx >= 0) {
+                rotX[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.leftUpperArmIdx], -1.52F - altL * 0.045F);
+                rotY[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotY[r.leftUpperArmIdx], -0.10F - altL * 0.032F);
+                rotZ[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.leftUpperArmIdx], 0.36F);
+            }
+            if (r.rightUpperArmIdx >= 0) {
+                rotX[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.rightUpperArmIdx], -1.52F - altR * 0.045F);
+                rotY[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotY[r.rightUpperArmIdx], 0.10F + altR * 0.032F);
+                rotZ[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.rightUpperArmIdx], -0.36F);
+            }
+            if (r.leftForearmIdx >= 0) {
+                rotX[r.leftForearmIdx] = MathHelper.lerp(ramp, rotX[r.leftForearmIdx], -0.56F - altL * 0.055F);
+                rotZ[r.leftForearmIdx] = MathHelper.lerp(ramp, rotZ[r.leftForearmIdx], -0.20F);
+            }
+            if (r.rightForearmIdx >= 0) {
+                rotX[r.rightForearmIdx] = MathHelper.lerp(ramp, rotX[r.rightForearmIdx], -0.56F - altR * 0.055F);
+                rotZ[r.rightForearmIdx] = MathHelper.lerp(ramp, rotZ[r.rightForearmIdx], 0.20F);
+            }
+            if (r.leftShinIdx >= 0) rotX[r.leftShinIdx] = MathHelper.lerp(ramp, rotX[r.leftShinIdx], sqHold * 0.035F);
+            if (r.rightShinIdx >= 0) rotX[r.rightShinIdx] = MathHelper.lerp(ramp, rotX[r.rightShinIdx], sqHold * 0.035F);
+        }
+
+        // Blissful looping headpat reaction tracking the player's sweeping palm with soft knee bob
+        if (interactMode == YukiEntity.INTERACT_HEADPAT && interactTicks > 0 && this.handSwingProgress <= 0.0F) {
+            float ramp = MathHelper.clamp((float) interactTicks / 16.0F, 0.0F, 1.0F);
+            float patOsc = MathHelper.sin(animationProgress * 0.20F);
+            float patSweep = MathHelper.sin(animationProgress * 0.10F);
+            float bliss = 0.5F + 0.5F * MathHelper.sin(animationProgress * 0.068F);
+            if (r.pelvisIdx >= 0) {
+                posY[r.pelvisIdx] -= Math.abs(patOsc) * 0.008F * ramp;
+                rotY[r.pelvisIdx] += patSweep * 0.02F * ramp;
+                rotZ[r.pelvisIdx] += patSweep * 0.015F * ramp;
+            }
+            if (r.spineIdx >= 0) {
+                rotX[r.spineIdx] = MathHelper.lerp(ramp, rotX[r.spineIdx], 0.14F + patOsc * 0.02F);
+                rotY[r.spineIdx] += patSweep * 0.03F * ramp;
+                rotZ[r.spineIdx] += patSweep * 0.018F * ramp;
+            }
+            if (r.chestIdx >= 0) rotX[r.chestIdx] += bliss * 0.018F * ramp;
+            if (r.headIdx >= 0) {
+                rotX[r.headIdx] = MathHelper.lerp(ramp, rotX[r.headIdx], 0.15F + patOsc * 0.048F);
+                rotY[r.headIdx] = MathHelper.lerp(ramp, rotY[r.headIdx], patSweep * 0.065F);
+                rotZ[r.headIdx] = MathHelper.lerp(ramp, rotZ[r.headIdx], 0.04F + 0.10F * patSweep);
             }
             if (r.leftUpperArmIdx >= 0) {
-                rotX[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.leftUpperArmIdx], -1.36F - squeeze * 0.04F);
-                rotY[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotY[r.leftUpperArmIdx], -0.44F - squeeze * 0.035F);
+                rotX[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.leftUpperArmIdx], -0.22F - bliss * 0.04F);
                 rotZ[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.leftUpperArmIdx], 0.14F);
             }
             if (r.rightUpperArmIdx >= 0) {
-                rotX[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.rightUpperArmIdx], -1.36F - squeeze * 0.04F);
-                rotY[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotY[r.rightUpperArmIdx], 0.44F + squeeze * 0.035F);
+                rotX[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.rightUpperArmIdx], -0.22F - bliss * 0.04F);
                 rotZ[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.rightUpperArmIdx], -0.14F);
             }
-            if (r.leftForearmIdx >= 0) rotX[r.leftForearmIdx] = MathHelper.lerp(ramp, rotX[r.leftForearmIdx], -0.78F - squeeze * 0.05F);
-            if (r.rightForearmIdx >= 0) rotX[r.rightForearmIdx] = MathHelper.lerp(ramp, rotX[r.rightForearmIdx], -0.78F - squeeze * 0.05F);
+            if (r.leftForearmIdx >= 0) rotX[r.leftForearmIdx] = MathHelper.lerp(ramp, rotX[r.leftForearmIdx], -0.60F - bliss * 0.06F);
+            if (r.rightForearmIdx >= 0) rotX[r.rightForearmIdx] = MathHelper.lerp(ramp, rotX[r.rightForearmIdx], -0.60F - bliss * 0.06F);
+            float kb = Math.max(0.0F, patOsc) * 0.04F;
+            if (r.leftShinIdx >= 0) rotX[r.leftShinIdx] = MathHelper.lerp(ramp, rotX[r.leftShinIdx], kb);
+            if (r.rightShinIdx >= 0) rotX[r.rightShinIdx] = MathHelper.lerp(ramp, rotX[r.rightShinIdx], kb);
         }
 
-        // Gentle slow looping headpat reaction (softly leaning into the player's hand)
-        if (interactMode == YukiEntity.INTERACT_HEADPAT && interactTicks > 0 && this.handSwingProgress <= 0.0F) {
-            float ramp = MathHelper.clamp((float) interactTicks / 16.0F, 0.0F, 1.0F);
-            float patOsc = MathHelper.sin(animationProgress * 0.22F);
-            if (r.spineIdx >= 0) rotX[r.spineIdx] = MathHelper.lerp(ramp, rotX[r.spineIdx], 0.05F + patOsc * 0.015F);
-            if (r.headIdx >= 0) {
-                rotX[r.headIdx] = MathHelper.lerp(ramp, rotX[r.headIdx], 0.12F + patOsc * 0.045F);
-                rotZ[r.headIdx] += (0.10F * MathHelper.sin(animationProgress * 0.10F)) * ramp;
-            }
-            if (r.leftUpperArmIdx >= 0) {
-                rotX[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.leftUpperArmIdx], -0.42F);
-                rotZ[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.leftUpperArmIdx], 0.16F);
-            }
-            if (r.rightUpperArmIdx >= 0) {
-                rotX[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.rightUpperArmIdx], -0.42F);
-                rotZ[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.rightUpperArmIdx], -0.16F);
-            }
-            if (r.leftForearmIdx >= 0) rotX[r.leftForearmIdx] = MathHelper.lerp(ramp, rotX[r.leftForearmIdx], -1.00F);
-            if (r.rightForearmIdx >= 0) rotX[r.rightForearmIdx] = MathHelper.lerp(ramp, rotX[r.rightForearmIdx], -1.00F);
-        }
-
-        // Playful looping spank reaction (36-tick cycle: looks back over shoulder, hand near mouth, blushing!)
+        // Doki-doki looping spank reaction (36-tick cycle: sharp shoulder jolt, knee dip, hip kick,
+        // trembling flustered breath, skirt rear flare impulse, over-shoulder glance, hand near mouth, blushing!)
         if (interactMode == YukiEntity.INTERACT_SPANK && interactTicks > 0 && this.handSwingProgress <= 0.0F) {
             float u = (float) ((interactTicks - 1) % 36) / 36.0F;
             float ramp = MathHelper.clamp((float) interactTicks / 10.0F, 0.0F, 1.0F);
-            float react = u >= 0.30F ? MathHelper.clamp((u - 0.30F) / 0.12F, 0.0F, 1.0F) * MathHelper.clamp((1.0F - u) / 0.34F, 0.0F, 1.0F) : 0.0F;
-            if (r.pelvisIdx >= 0) posY[r.pelvisIdx] += react * 0.022F;
+            float impactSpike = (u >= 0.29F && u < 0.56F)
+                    ? MathHelper.sin(((u - 0.29F) / 0.27F) * (float) Math.PI)
+                    : 0.0F;
+            float react = u >= 0.29F ? MathHelper.clamp((u - 0.29F) / 0.08F, 0.0F, 1.0F) * MathHelper.clamp((1.0F - u) / 0.36F, 0.0F, 1.0F) : 0.0F;
+            float shiverDecay = u >= 0.30F ? (float) Math.exp(-(u - 0.30F) * 5.2F) : 0.0F;
+            float shiver = MathHelper.sin(animationProgress * 1.4F) * shiverDecay;
+            float hipKick = impactSpike * 0.095F + MathHelper.sin(u * (float) Math.PI * 2.0F) * react * 0.025F;
+            float kneeDip = impactSpike * 0.14F + react * 0.04F;
+            float glanceBack = 1.0F - impactSpike * 0.16F;
+            float lean = 0.28F;
+            if (u >= 0.30F && u < 0.44F) {
+                phys.spankRearKick = MathHelper.sin(((u - 0.30F) / 0.14F) * (float) Math.PI) * 0.16F;
+            }
+            if (r.pelvisIdx >= 0) {
+                posY[r.pelvisIdx] += impactSpike * 0.032F - kneeDip * 0.045F + (isHana ? 0.036F : 0.0F);
+                posZ[r.pelvisIdx] -= impactSpike * 0.024F;
+                rotX[r.pelvisIdx] = MathHelper.lerp(ramp, rotX[r.pelvisIdx], lean * 0.28F + impactSpike * 0.085F);
+                rotY[r.pelvisIdx] += hipKick * 0.55F * ramp;
+                rotZ[r.pelvisIdx] += hipKick * 0.65F * ramp;
+            }
             if (r.spineIdx >= 0) {
-                rotX[r.spineIdx] = MathHelper.lerp(ramp, rotX[r.spineIdx], 0.10F + react * 0.12F);
-                rotY[r.spineIdx] = MathHelper.lerp(ramp, rotY[r.spineIdx], -0.34F);
+                rotX[r.spineIdx] = MathHelper.lerp(ramp, rotX[r.spineIdx], lean * 0.72F + react * 0.095F + shiver * 0.012F);
+                rotY[r.spineIdx] = MathHelper.lerp(ramp, rotY[r.spineIdx], -0.28F - impactSpike * 0.09F);
+                rotZ[r.spineIdx] = MathHelper.lerp(ramp, rotZ[r.spineIdx], -hipKick * 0.42F);
+            }
+            if (r.chestIdx >= 0) {
+                rotX[r.chestIdx] += (impactSpike * 0.05F + MathHelper.sin(animationProgress * 0.24F) * 0.018F * (0.4F + 0.6F * react)) * ramp;
             }
             if (r.headIdx >= 0) {
                 // Looking clearly back over her right shoulder directly at the player
-                rotY[r.headIdx] = MathHelper.lerp(ramp, rotY[r.headIdx], -1.28F);
-                rotZ[r.headIdx] = MathHelper.lerp(ramp, rotZ[r.headIdx], -0.10F);
-                rotX[r.headIdx] = MathHelper.lerp(ramp, rotX[r.headIdx], 0.04F - react * 0.06F);
+                rotX[r.headIdx] = MathHelper.lerp(ramp, rotX[r.headIdx], 0.02F - lean * 0.45F - react * 0.04F + impactSpike * 0.11F);
+                rotY[r.headIdx] = MathHelper.lerp(ramp, rotY[r.headIdx], -1.24F * glanceBack);
+                rotZ[r.headIdx] = MathHelper.lerp(ramp, rotZ[r.headIdx], -0.08F - impactSpike * 0.075F + shiver * 0.014F);
             }
-            // Right hand raised shyly right in front of her mouth
+            // Right hand hovered delicately right in front of her mouth/chin (eyes stay clearly visible)
+            if (r.rightShoulderIdx >= 0) {
+                rotX[r.rightShoulderIdx] = MathHelper.lerp(ramp, rotX[r.rightShoulderIdx], -impactSpike * 0.08F);
+                rotZ[r.rightShoulderIdx] = MathHelper.lerp(ramp, rotZ[r.rightShoulderIdx], -impactSpike * 0.05F);
+            }
             if (r.rightUpperArmIdx >= 0) {
-                rotX[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.rightUpperArmIdx], -1.26F - react * 0.08F);
-                rotY[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotY[r.rightUpperArmIdx], -0.32F);
-                rotZ[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.rightUpperArmIdx], -0.18F);
+                rotX[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.rightUpperArmIdx], -1.18F - lean * 0.35F - react * 0.06F - impactSpike * 0.08F);
+                rotY[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotY[r.rightUpperArmIdx], 0.28F);
+                rotZ[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.rightUpperArmIdx], -0.06F);
             }
             if (r.rightForearmIdx >= 0) {
-                rotX[r.rightForearmIdx] = MathHelper.lerp(ramp, rotX[r.rightForearmIdx], -1.78F);
-                rotZ[r.rightForearmIdx] = MathHelper.lerp(ramp, rotZ[r.rightForearmIdx], -0.22F);
+                rotX[r.rightForearmIdx] = MathHelper.lerp(ramp, rotX[r.rightForearmIdx], -1.56F - impactSpike * 0.06F);
+                rotZ[r.rightForearmIdx] = MathHelper.lerp(ramp, rotZ[r.rightForearmIdx], 0.24F);
             }
-            // Left arm tucked gently in front of her torso
+            // Left arm catches softly outward on startled recoil
+            if (r.leftShoulderIdx >= 0) rotX[r.leftShoulderIdx] = MathHelper.lerp(ramp, rotX[r.leftShoulderIdx], -impactSpike * 0.06F);
             if (r.leftUpperArmIdx >= 0) {
-                rotX[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.leftUpperArmIdx], -0.46F - react * 0.10F);
-                rotZ[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.leftUpperArmIdx], 0.22F);
+                rotX[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.leftUpperArmIdx], -0.14F - react * 0.08F - impactSpike * 0.18F);
+                rotZ[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.leftUpperArmIdx], 0.16F + impactSpike * 0.14F);
             }
-            if (r.leftForearmIdx >= 0) rotX[r.leftForearmIdx] = MathHelper.lerp(ramp, rotX[r.leftForearmIdx], -0.95F);
+            if (r.leftForearmIdx >= 0) rotX[r.leftForearmIdx] = MathHelper.lerp(ramp, rotX[r.leftForearmIdx], -0.42F - impactSpike * 0.26F);
+            if (r.leftThighIdx >= 0) rotX[r.leftThighIdx] = MathHelper.lerp(ramp, rotX[r.leftThighIdx], -lean * 0.28F - kneeDip * 0.45F);
+            if (r.rightThighIdx >= 0) rotX[r.rightThighIdx] = MathHelper.lerp(ramp, rotX[r.rightThighIdx], -lean * 0.28F - kneeDip * 0.45F);
+            if (r.leftShinIdx >= 0) rotX[r.leftShinIdx] = MathHelper.lerp(ramp, rotX[r.leftShinIdx], kneeDip);
+            if (r.rightShinIdx >= 0) rotX[r.rightShinIdx] = MathHelper.lerp(ramp, rotX[r.rightShinIdx], kneeDip);
+            if (isHana) {
+                // Hana stands up on her tiptoes during spank
+                if (r.leftFootIdx >= 0) rotX[r.leftFootIdx] = MathHelper.lerp(ramp, rotX[r.leftFootIdx], 0.62F);
+                if (r.rightFootIdx >= 0) rotX[r.rightFootIdx] = MathHelper.lerp(ramp, rotX[r.rightFootIdx], 0.62F);
+            }
         }
 
-        // Still, symmetrical, shy blushing pose ("Жмякать" — no laughing, no bouncing, no turning!)
+        // Planted, symmetrical, upright blushing pose ("Жмякать" — no laughing, no bouncing, no turning!)
+        // Dual-phase doki-doki breath catch + subtle shy shoulder micro-tension + irregular chest glance!
         if (interactMode == YukiEntity.INTERACT_SQUEEZE && interactTicks > 0 && this.handSwingProgress <= 0.0F) {
+            float sqWave = 0.5F + 0.5F * MathHelper.sin(animationProgress * 0.095F);
+            float sqU = MathHelper.clamp((sqWave - 0.18F) / 0.64F, 0.0F, 1.0F);
+            float pressHold = sqU * sqU * (3.0F - 2.0F * sqU);
+            float breathCatch = MathHelper.sin(animationProgress * 0.095F - 0.3F) * 0.012F + pressHold * 0.022F;
+            float microShiver = MathHelper.sin(animationProgress * 1.1F) * pressHold * 0.004F;
             if (r.pelvisIdx >= 0) {
                 posX[r.pelvisIdx] = 0.0F;
-                posY[r.pelvisIdx] = r.nodes[r.pelvisIdx].py;
+                posY[r.pelvisIdx] = r.nodes[r.pelvisIdx].py + (isHana ? 0.036F : 0.0F);
                 posZ[r.pelvisIdx] = r.nodes[r.pelvisIdx].pz;
                 rotX[r.pelvisIdx] = 0.0F;
                 rotY[r.pelvisIdx] = 0.0F;
                 rotZ[r.pelvisIdx] = 0.0F;
             }
             if (r.spineIdx >= 0) {
-                rotX[r.spineIdx] = 0.02F;
+                rotX[r.spineIdx] = 0.0F;
                 rotY[r.spineIdx] = 0.0F;
                 rotZ[r.spineIdx] = 0.0F;
             }
+            if (r.chestIdx >= 0) {
+                rotX[r.chestIdx] = breathCatch + microShiver;
+            }
+            if (r.neckIdx >= 0) {
+                rotX[r.neckIdx] = phys.chestGlanceWeight * 0.07F + pressHold * 0.015F;
+                rotY[r.neckIdx] = 0.0F;
+                rotZ[r.neckIdx] = 0.0F;
+            }
             if (r.headIdx >= 0) {
-                rotX[r.headIdx] = 0.08F;
+                rotX[r.headIdx] = 0.06F + phys.chestGlanceWeight * 0.30F + pressHold * 0.028F;
                 rotY[r.headIdx] = 0.0F;
                 rotZ[r.headIdx] = 0.0F;
             }
             if (r.leftShoulderIdx >= 0) {
                 rotX[r.leftShoulderIdx] = 0.0F;
                 rotY[r.leftShoulderIdx] = 0.0F;
-                rotZ[r.leftShoulderIdx] = 0.0F;
+                rotZ[r.leftShoulderIdx] = pressHold * 0.032F + microShiver;
             }
             if (r.rightShoulderIdx >= 0) {
                 rotX[r.rightShoulderIdx] = 0.0F;
                 rotY[r.rightShoulderIdx] = 0.0F;
-                rotZ[r.rightShoulderIdx] = 0.0F;
+                rotZ[r.rightShoulderIdx] = -pressHold * 0.032F - microShiver;
             }
             if (r.leftUpperArmIdx >= 0) {
-                rotX[r.leftUpperArmIdx] = -0.18F;
+                rotX[r.leftUpperArmIdx] = -0.08F - pressHold * 0.035F;
                 rotY[r.leftUpperArmIdx] = 0.0F;
-                rotZ[r.leftUpperArmIdx] = 0.14F;
+                rotZ[r.leftUpperArmIdx] = 0.12F - pressHold * 0.022F;
             }
             if (r.rightUpperArmIdx >= 0) {
-                rotX[r.rightUpperArmIdx] = -0.18F;
+                rotX[r.rightUpperArmIdx] = -0.08F - pressHold * 0.035F;
                 rotY[r.rightUpperArmIdx] = 0.0F;
-                rotZ[r.rightUpperArmIdx] = -0.14F;
+                rotZ[r.rightUpperArmIdx] = -0.12F + pressHold * 0.022F;
             }
             if (r.leftForearmIdx >= 0) {
-                rotX[r.leftForearmIdx] = -0.45F;
+                rotX[r.leftForearmIdx] = -0.22F - pressHold * 0.11F;
                 rotY[r.leftForearmIdx] = 0.0F;
                 rotZ[r.leftForearmIdx] = 0.0F;
             }
             if (r.rightForearmIdx >= 0) {
-                rotX[r.rightForearmIdx] = -0.45F;
+                rotX[r.rightForearmIdx] = -0.22F - pressHold * 0.11F;
                 rotY[r.rightForearmIdx] = 0.0F;
                 rotZ[r.rightForearmIdx] = 0.0F;
             }
@@ -606,6 +712,109 @@ public class YukiEntityModel extends EntityModel<YukiEntity> implements ModelWit
             if (r.rightThighIdx >= 0) { rotX[r.rightThighIdx] = 0.0F; rotY[r.rightThighIdx] = 0.0F; rotZ[r.rightThighIdx] = 0.0F; }
             if (r.leftShinIdx >= 0) rotX[r.leftShinIdx] = 0.0F;
             if (r.rightShinIdx >= 0) rotX[r.rightShinIdx] = 0.0F;
+            if (isHana) {
+                // Hana stands up on her tiptoes during squeeze
+                if (r.leftFootIdx >= 0) rotX[r.leftFootIdx] = 0.62F;
+                if (r.rightFootIdx >= 0) rotX[r.rightFootIdx] = 0.62F;
+            }
+        }
+
+        // Romantic kneeling bare-thigh caress: Thigh Stroke ("По бедру")
+        // Player kneels before her, gently stroking UP along her bare outer left thigh right below the skirt hem;
+        // Yuki stands in a graceful shy contrapposto with her left leg stepped forward, right hand toward his shoulder,
+        // left hand delicately gathering the side of her pleated skirt, breath catching softly near the hem!
+        if (interactMode == YukiEntity.INTERACT_THIGH_STROKE && interactTicks > 0 && this.handSwingProgress <= 0.0F) {
+            float ramp = MathHelper.clamp((float) interactTicks / 14.0F, 0.0F, 1.0F);
+            float u = ((float) ((interactTicks - 1) % 64)) / 64.0F;
+            float stroke = u < 0.42F
+                    ? 0.5F - 0.5F * MathHelper.cos((u / 0.42F) * (float) Math.PI)
+                    : u < 0.62F
+                        ? 0.96F + 0.04F * MathHelper.sin(((u - 0.42F) / 0.20F) * (float) Math.PI * 2.0F)
+                        : u < 0.94F
+                            ? 0.5F + 0.5F * MathHelper.cos(((u - 0.62F) / 0.32F) * (float) Math.PI)
+                            : 0.0F;
+            float nhRaw = MathHelper.clamp((stroke - 0.55F) / 0.45F, 0.0F, 1.0F);
+            float nearHem = nhRaw * nhRaw * (3.0F - 2.0F * nhRaw);
+            phys.skirtSideLift = nearHem * 0.065F;
+            float tSec = animationProgress / 20.0F;
+            float swayS = MathHelper.sin(tSec * 1.15F);
+            float shiver = MathHelper.sin(tSec * 25.0F) * nearHem * 0.007F;
+            float breathCatch = MathHelper.sin(tSec * 2.05F) * 0.015F + nearHem * 0.032F;
+            float girlLean = 0.08F;
+
+            if (r.pelvisIdx >= 0) {
+                posX[r.pelvisIdx] = MathHelper.lerp(ramp, posX[r.pelvisIdx], 0.012F + swayS * 0.008F);
+                posY[r.pelvisIdx] = (isHana ? 0.980F + 0.036F : 0.980F) - nearHem * 0.012F;
+                posZ[r.pelvisIdx] = MathHelper.lerp(ramp, posZ[r.pelvisIdx], -nearHem * 0.008F);
+                rotX[r.pelvisIdx] = MathHelper.lerp(ramp, rotX[r.pelvisIdx], 0.03F + nearHem * 0.02F);
+                rotY[r.pelvisIdx] = MathHelper.lerp(ramp, rotY[r.pelvisIdx], 0.06F + swayS * 0.022F);
+                rotZ[r.pelvisIdx] = MathHelper.lerp(ramp, rotZ[r.pelvisIdx], -0.04F + swayS * 0.018F);
+            }
+            if (r.spineIdx >= 0) {
+                rotX[r.spineIdx] = MathHelper.lerp(ramp, rotX[r.spineIdx], girlLean + nearHem * 0.045F + shiver * 0.5F);
+                rotY[r.spineIdx] = MathHelper.lerp(ramp, rotY[r.spineIdx], -0.04F - swayS * 0.018F);
+                rotZ[r.spineIdx] = MathHelper.lerp(ramp, rotZ[r.spineIdx], 0.035F - swayS * 0.014F);
+            }
+            if (r.chestIdx >= 0) {
+                rotX[r.chestIdx] = MathHelper.lerp(ramp, rotX[r.chestIdx], breathCatch + shiver);
+            }
+            if (r.neckIdx >= 0) {
+                rotX[r.neckIdx] = MathHelper.lerp(ramp, rotX[r.neckIdx], 0.06F + nearHem * 0.03F);
+            }
+            if (r.headIdx >= 0) {
+                rotX[r.headIdx] = MathHelper.lerp(ramp, rotX[r.headIdx], 0.28F + nearHem * 0.045F);
+                rotY[r.headIdx] = MathHelper.lerp(ramp, rotY[r.headIdx], -0.04F + swayS * 0.028F);
+                rotZ[r.headIdx] = MathHelper.lerp(ramp, rotZ[r.headIdx], -0.08F - swayS * 0.02F + shiver * 1.2F);
+            }
+            if (r.rightShoulderIdx >= 0) {
+                rotX[r.rightShoulderIdx] = MathHelper.lerp(ramp, rotX[r.rightShoulderIdx], -0.02F - nearHem * 0.02F);
+                rotZ[r.rightShoulderIdx] = MathHelper.lerp(ramp, rotZ[r.rightShoulderIdx], -0.02F * nearHem - shiver);
+            }
+            if (r.rightUpperArmIdx >= 0) {
+                rotX[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.rightUpperArmIdx], -0.78F - nearHem * 0.05F);
+                rotY[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotY[r.rightUpperArmIdx], 0.14F + nearHem * 0.03F);
+                rotZ[r.rightUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.rightUpperArmIdx], -0.10F);
+            }
+            if (r.rightForearmIdx >= 0) {
+                rotX[r.rightForearmIdx] = MathHelper.lerp(ramp, rotX[r.rightForearmIdx], -0.62F - nearHem * 0.06F);
+                rotZ[r.rightForearmIdx] = MathHelper.lerp(ramp, rotZ[r.rightForearmIdx], 0.16F);
+            }
+            if (r.rightHandIdx >= 0) {
+                rotX[r.rightHandIdx] = MathHelper.lerp(ramp, rotX[r.rightHandIdx], 0.14F);
+            }
+            if (r.leftShoulderIdx >= 0) {
+                rotX[r.leftShoulderIdx] = MathHelper.lerp(ramp, rotX[r.leftShoulderIdx], 0.01F * nearHem);
+                rotZ[r.leftShoulderIdx] = MathHelper.lerp(ramp, rotZ[r.leftShoulderIdx], 0.025F * nearHem + shiver);
+            }
+            if (r.leftUpperArmIdx >= 0) {
+                rotX[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotX[r.leftUpperArmIdx], -0.18F - nearHem * 0.04F);
+                rotY[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotY[r.leftUpperArmIdx], -0.22F);
+                rotZ[r.leftUpperArmIdx] = MathHelper.lerp(ramp, rotZ[r.leftUpperArmIdx], 0.38F + nearHem * 0.04F);
+            }
+            if (r.leftForearmIdx >= 0) {
+                rotX[r.leftForearmIdx] = MathHelper.lerp(ramp, rotX[r.leftForearmIdx], -0.58F - nearHem * 0.08F);
+                rotZ[r.leftForearmIdx] = MathHelper.lerp(ramp, rotZ[r.leftForearmIdx], -0.24F);
+            }
+            if (r.leftHandIdx >= 0) {
+                rotX[r.leftHandIdx] = MathHelper.lerp(ramp, rotX[r.leftHandIdx], 0.16F);
+            }
+            if (r.leftThighIdx >= 0) {
+                rotX[r.leftThighIdx] = MathHelper.lerp(ramp, rotX[r.leftThighIdx], -0.20F - nearHem * 0.02F);
+                rotY[r.leftThighIdx] = MathHelper.lerp(ramp, rotY[r.leftThighIdx], 0.04F);
+                rotZ[r.leftThighIdx] = MathHelper.lerp(ramp, rotZ[r.leftThighIdx], 0.03F);
+            }
+            if (r.rightThighIdx >= 0) {
+                rotX[r.rightThighIdx] = MathHelper.lerp(ramp, rotX[r.rightThighIdx], 0.06F);
+                rotY[r.rightThighIdx] = MathHelper.lerp(ramp, rotY[r.rightThighIdx], -0.04F);
+                rotZ[r.rightThighIdx] = MathHelper.lerp(ramp, rotZ[r.rightThighIdx], -0.03F);
+            }
+            if (r.leftShinIdx >= 0) rotX[r.leftShinIdx] = MathHelper.lerp(ramp, rotX[r.leftShinIdx], 0.22F + nearHem * 0.04F);
+            if (r.rightShinIdx >= 0) rotX[r.rightShinIdx] = MathHelper.lerp(ramp, rotX[r.rightShinIdx], 0.04F);
+            if (isHana) {
+                // Hana rises gracefully onto her tiptoes during thigh caress
+                if (r.leftFootIdx >= 0) rotX[r.leftFootIdx] = MathHelper.lerp(ramp, rotX[r.leftFootIdx], 0.62F);
+                if (r.rightFootIdx >= 0) rotX[r.rightFootIdx] = MathHelper.lerp(ramp, rotX[r.rightFootIdx], 0.62F);
+            }
         }
 
         // Attack swing animation

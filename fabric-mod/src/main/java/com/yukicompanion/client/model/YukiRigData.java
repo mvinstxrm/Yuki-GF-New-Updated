@@ -157,6 +157,7 @@ public final class YukiRigData {
     // Cached fast-lookup bone indices (-1 if missing)
     public final int pelvisIdx;
     public final int spineIdx;
+    public final int chestIdx;
     public final int neckIdx;
     public final int leftShoulderIdx;
     public final int leftUpperArmIdx;
@@ -202,6 +203,7 @@ public final class YukiRigData {
         this.hairStrands = new HairStrandDef[0];
         this.pelvisIdx = -1;
         this.spineIdx = -1;
+        this.chestIdx = -1;
         this.neckIdx = -1;
         this.leftShoulderIdx = -1;
         this.leftUpperArmIdx = -1;
@@ -258,6 +260,7 @@ public final class YukiRigData {
 
         this.pelvisIdx = findNode("pelvis");
         this.spineIdx = findNode("spine");
+        this.chestIdx = findNode("chest_pivot");
         this.neckIdx = findNode("neck");
         this.leftShoulderIdx = findNode("left_shoulder");
         this.leftUpperArmIdx = findNode("left_upper_arm");

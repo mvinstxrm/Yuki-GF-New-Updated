@@ -353,7 +353,7 @@ function buildWatertightPleatedSkirt(variant: RigVariant = 'yuki'): ClothSkirtHa
     const phase = (s % 4) / 4;
     const pleatShape = phase === 0 ? 1.0 : phase === 2 ? -1.0 : 0.0;
     const pleatTop = pleatShape * 0.003;
-    const pleatBot = pleatShape * (isHana ? 0.019 : isLuna ? 0.018 : isSora ? 0.017 : 0.016);
+    const pleatBot = pleatShape * (isHana ? 0.019 : isLuna ? 0.018 : isSora ? 0.017 : 0.018);
 
     const wX = isLuna ? 0.120 : isHana ? 0.127 : 0.125;
     const wZf = isLuna ? 0.092 : isHana ? 0.097 : 0.095;
@@ -361,10 +361,10 @@ function buildWatertightPleatedSkirt(variant: RigVariant = 'yuki'): ClothSkirtHa
     waistX[s] = cos * (wX + pleatTop);
     waistZ[s] = sin * ((sin >= 0 ? wZf : wZb) + pleatTop);
 
-    // Calibrated A-line hem clearing the sleeve cuff cleanly in SIDE view while keeping crisp flare in FRONT/BACK
-    const hX = isHana ? 0.224 : isLuna ? 0.218 : isSora ? 0.214 : 0.200;
-    const hZf = isHana ? 0.165 : isLuna ? 0.160 : isSora ? 0.156 : 0.162;
-    const hZb = isHana ? 0.172 : isLuna ? 0.166 : isSora ? 0.162 : 0.168;
+    // Calibrated A-line hem matching REF FRONT/BACK flare (clears sleeves cleanly at ±0.08 rad rest A-pose!)
+    const hX = isHana ? 0.224 : isLuna ? 0.218 : isSora ? 0.214 : 0.220;
+    const hZf = isHana ? 0.165 : isLuna ? 0.160 : isSora ? 0.156 : 0.164;
+    const hZb = isHana ? 0.172 : isLuna ? 0.166 : isSora ? 0.162 : 0.174;
     hemX[s] = cos * (hX + pleatBot);
     hemZ[s] = sin * ((sin >= 0 ? hZf : hZb) + pleatBot);
   }
@@ -1606,10 +1606,10 @@ export function buildSculptedYukiRig(
     const cx = isSora ? 0.062 : isHana ? 0.064 : isLuna ? 0.070 : 0.074;
     const sx = isSora ? 0.052 : isHana ? 0.055 : isLuna ? 0.061 : 0.070;
     const sy = isSora ? 0.048 : isHana ? 0.051 : isLuna ? 0.057 : 0.065;
-    const cy = isSora || isHana || isLuna ? 0.168 : 0.172;
+    const cy = isSora || isHana || isLuna ? 0.168 : 0.179;
     const lL = gaussian2(bx - cx, y - cy, sx, sy);
     const lR = gaussian2(bx + cx, y - cy, sx, sy);
-    const swell = Math.pow(Math.min(1, lL + lR), isSora ? 0.90 : isHana ? 0.86 : isLuna ? 0.78 : 0.60);
+    const swell = Math.pow(Math.min(1, lL + lR), isSora ? 0.90 : isHana ? 0.86 : isLuna ? 0.78 : 0.58);
     const bridge = gaussian2(bx, y - cy, 0.025, 0.058);
     const upperCleavage = gaussian2(bx, y - (cy + 0.048), 0.026, 0.038);
     const push = isSora
@@ -1618,8 +1618,8 @@ export function buildSculptedYukiRig(
         ? swell * 0.029 - bridge * 0.015 - upperCleavage * 0.006
         : isLuna
           ? swell * 0.060 - bridge * 0.034 - upperCleavage * 0.015
-          : swell * 0.063 - bridge * 0.039 - upperCleavage * 0.014;
-    const under = gaussian2(0, y - (isSora || isHana || isLuna ? 0.102 : 0.104), 1, 0.020) * (isSora ? 0.004 : isHana ? 0.006 : isLuna ? 0.012 : 0.016);
+          : swell * 0.065 - bridge * 0.039 - upperCleavage * 0.015;
+    const under = gaussian2(0, y - (isSora || isHana || isLuna ? 0.102 : 0.106), 1, 0.020) * (isSora ? 0.004 : isHana ? 0.006 : isLuna ? 0.012 : 0.016);
     return Math.max(0, push - under);
   };
 
@@ -2265,8 +2265,8 @@ export function buildSculptedYukiRig(
         lPos.push(pIn.x, ly, pIn.z + 0.0065);
         lPos.push(pOut.x, ly, pOut.z + 0.0175);
         lPos.push(pOut.x, ly, pOut.z - 0.004);
-        const cTop = colTop.clone().lerp(colMid, t * 0.16);
-        const cBot = colShade.clone().lerp(new THREE.Color(0x9b8ca6), 0.24);
+        const cTop = colTop.clone().lerp(colMid, t * 0.08);
+        const cBot = colMid.clone().lerp(new THREE.Color(0xcbc0d4), 0.16);
         lCol.push(cTop.r, cTop.g, cTop.b, cTop.r, cTop.g, cTop.b, cBot.r, cBot.g, cBot.b);
       }
       for (let i = 0; i < lapelSteps; i++) {
@@ -2731,9 +2731,9 @@ export function buildSculptedYukiRig(
   const neckGeo = trackGeo(
     buildFacetedLoft(
       [
-        { y: -0.024, rx: 0.059, rzFront: 0.055, rzBack: 0.053 },
-        { y: 0.028, rx: 0.043, rzFront: 0.043, rzBack: 0.043 },
-        { y: 0.092, rx: 0.046, rzFront: 0.045, rzBack: 0.045 },
+        { y: -0.024, rx: 0.061, rzFront: 0.056, rzBack: 0.054 },
+        { y: 0.028, rx: 0.049, rzFront: 0.046, rzBack: 0.046 },
+        { y: 0.092, rx: 0.052, rzFront: 0.048, rzBack: 0.048 },
       ],
       {
         segments: 12,
@@ -2873,12 +2873,12 @@ export function buildSculptedYukiRig(
   upperCrown.position.set(0, headH + (isYuki ? 0.046 : 0.042), -0.018);
   hairGroup.add(upperCrown);
 
-  const topCrownMain = makeHairSlab(isYuki ? 0.304 : 0.256, isYuki ? 0.046 : 0.046, isYuki ? 0.270 : 0.228, PALETTE.hairTop, PALETTE.hairMid);
+  const topCrownMain = makeHairSlab(isYuki ? 0.284 : 0.256, isYuki ? 0.046 : 0.046, isYuki ? 0.262 : 0.228, PALETTE.hairTop, PALETTE.hairMid);
   topCrownMain.position.set(0, headH + (isYuki ? 0.088 : 0.086), -0.016);
   hairGroup.add(topCrownMain);
 
   // Crisp flat-stepped top cap (classic stepped Blockbench bob crown matching REF FRONT/SIDE/BACK!)
-  const topCrownPeak = makeHairSlab(isYuki ? 0.242 : 0.196, isYuki ? 0.022 : 0.026, isYuki ? 0.214 : 0.164, PALETTE.hairTop, PALETTE.hairTop);
+  const topCrownPeak = makeHairSlab(isYuki ? 0.218 : 0.196, isYuki ? 0.022 : 0.026, isYuki ? 0.204 : 0.164, PALETTE.hairTop, PALETTE.hairTop);
   topCrownPeak.position.set(0, headH + 0.109, -0.016);
   hairGroup.add(topCrownPeak);
 
@@ -3100,21 +3100,21 @@ export function buildSculptedYukiRig(
   // Outer stepped framing cheek locks (clean vertical jaw-framing locks — eliminates diagonal BACK side wings!)
   const yukiSideTuck = isYuki ? 0.002 : 0;
   for (const side of [-1, 1] as const) {
-    const outerUpper = makeHairSlab(isYuki ? 0.062 : 0.052, isYuki ? 0.224 : 0.212, isYuki ? 0.068 : 0.055, PALETTE.hairTop, PALETTE.hairMid);
-    outerUpper.position.set(side * (0.168 - yukiSideTuck), headH - (isYuki ? 0.034 : 0.046), headD / 2 - (isYuki ? 0.036 : 0.050));
-    outerUpper.rotation.z = side * (isYuki ? 0.026 : 0.08);
+    const outerUpper = makeHairSlab(isYuki ? 0.062 : 0.052, isYuki ? 0.198 : 0.212, isYuki ? 0.068 : 0.055, PALETTE.hairTop, PALETTE.hairMid);
+    outerUpper.position.set(side * (0.168 - yukiSideTuck), headH - (isYuki ? 0.026 : 0.046), headD / 2 - (isYuki ? 0.036 : 0.050));
+    outerUpper.rotation.z = side * (isYuki ? 0.056 : 0.08);
     hairGroup.add(outerUpper);
 
-    const dropLen = isLongHair ? 0.246 : isHana ? 0.128 : 0.096;
+    const dropLen = isLongHair ? 0.246 : isHana ? 0.128 : 0.076;
     const lowerDrop = makeHairSlab(isYuki ? 0.054 : 0.045, dropLen, isYuki ? 0.060 : 0.051, PALETTE.hairMid, PALETTE.hairShade, true);
-    lowerDrop.position.set(side * (0.170 - yukiSideTuck), headH - (isLongHair ? 0.236 : isYuki ? 0.162 : 0.164), headD / 2 - (isYuki ? 0.042 : 0.054));
-    lowerDrop.rotation.z = side * (isLongHair ? 0.03 : isYuki ? 0.030 : 0.04);
+    lowerDrop.position.set(side * (0.174 - yukiSideTuck), headH - (isLongHair ? 0.236 : isYuki ? 0.146 : 0.164), headD / 2 - (isYuki ? 0.042 : 0.054));
+    lowerDrop.rotation.z = side * (isLongHair ? 0.03 : isYuki ? 0.066 : 0.04);
     hairGroup.add(lowerDrop);
     if (isYuki) {
-      // Compact chunky stepped cheek tip matching REF FRONT (no wing sticking out behind shoulders in BACK!)
-      const flareTip = makeHairSlab(0.048, 0.058, 0.054, PALETTE.hairTop, PALETTE.hairMid);
-      flareTip.position.set(side * 0.174, headH - 0.182, headD / 2 - 0.048);
-      flareTip.rotation.z = side * 0.034;
+      // Crisp wider A-line bob jaw corner matching REF FRONT/BACK!
+      const flareTip = makeHairSlab(0.052, 0.052, 0.056, PALETTE.hairTop, PALETTE.hairMid);
+      flareTip.position.set(side * 0.180, headH - 0.160, headD / 2 - 0.048);
+      flareTip.rotation.z = side * 0.078;
       hairGroup.add(flareTip);
     }
     if (isLongHair) {
@@ -3125,15 +3125,15 @@ export function buildSculptedYukiRig(
     }
   }
 
-  // Deep volumetric SIDE voxel hair (forward cheek coverage + crisp stepped layered tips!)
+  // Deep volumetric SIDE voxel hair (forward cheek coverage + graceful A-line bob rear flare!)
   for (const side of [-1, 1] as const) {
     const sideLocks: [number, number, number, number, number, number, number, number, number][] = [
-      [ isYuki ? 0.088 : 0.066, headH + 0.058, 0.022 - yukiSideTuck, 0.054, isLongHair ? 0.300 : isHana ? 0.264 : 0.280, isYuki ? 0.066 : 0.056, side * 0.018, 0.00, 0],
-      [ isYuki ? 0.036 : 0.016, headH + 0.064, 0.016 - yukiSideTuck, 0.052, isLongHair ? 0.340 : isHana ? 0.254 : 0.252, isYuki ? 0.070 : 0.062, side * 0.022, 0.01, 1],
-      [-0.022, headH + 0.068, 0.028 - yukiSideTuck, 0.060, isLongHair ? 0.460 : isHana ? 0.312 : 0.316, isYuki ? 0.076 : 0.072, side * (isHana ? 0.058 : 0.032), 0.02, 0],
-      [-0.078, headH + 0.064, 0.014 - yukiSideTuck, 0.054, isLongHair ? 0.430 : isHana ? 0.270 : 0.274, isYuki ? 0.072 : 0.066, side * 0.028, 0.03, 1],
-      [-0.124, headH + 0.054, 0.024 - yukiSideTuck, 0.058, isLongHair ? 0.560 : isHana ? 0.316 : 0.296, isYuki ? 0.076 : 0.074, side * 0.030, 0.03, 0],
-      [-0.150, headH + 0.042, 0.014 - yukiSideTuck, 0.054, isLongHair ? 0.520 : isHana ? 0.282 : 0.254, isYuki ? 0.068 : 0.068, side * 0.024, 0.03, 1],
+      [ isYuki ? 0.088 : 0.066, headH + 0.058, 0.022 - yukiSideTuck, 0.054, isLongHair ? 0.300 : isHana ? 0.264 : 0.264, isYuki ? 0.066 : 0.056, side * 0.024, 0.00, 0],
+      [ isYuki ? 0.036 : 0.016, headH + 0.064, 0.016 - yukiSideTuck, 0.052, isLongHair ? 0.340 : isHana ? 0.254 : 0.240, isYuki ? 0.070 : 0.062, side * 0.034, 0.03, 1],
+      [-0.022, headH + 0.068, 0.028 - yukiSideTuck, 0.060, isLongHair ? 0.460 : isHana ? 0.312 : 0.296, isYuki ? 0.078 : 0.072, side * (isHana ? 0.058 : 0.048), 0.06, 0],
+      [-0.078, headH + 0.064, 0.014 - yukiSideTuck, 0.054, isLongHair ? 0.430 : isHana ? 0.270 : 0.262, isYuki ? 0.074 : 0.066, side * 0.042, 0.08, 1],
+      [-0.124, headH + 0.054, 0.024 - yukiSideTuck, 0.058, isLongHair ? 0.560 : isHana ? 0.316 : 0.280, isYuki ? 0.080 : 0.074, side * 0.042, 0.10, 0],
+      [-0.150, headH + 0.042, 0.014 - yukiSideTuck, 0.054, isLongHair ? 0.520 : isHana ? 0.282 : 0.246, isYuki ? 0.072 : 0.068, side * 0.034, 0.11, 1],
     ];
     sideLocks.forEach(([lz, yTop, xOff, w, len, d, flareRz, tiltBackRx, layerKind], idx) => {
       const isRec = layerKind === 1;
@@ -3177,15 +3177,15 @@ export function buildSculptedYukiRig(
   // Deep staggered BACK hair (symmetrical tapered-edge stepped voxel bob curtain matching REF BACK!)
   const backLenMul = isLuna ? 1.12 : isSora || isHana ? 1.0 : 0.98;
   const backOuter: [number, number, number, number, number, number, number, boolean][] = [
-    [-0.164, headH + 0.046, (isLongHair ? 0.560 : 0.246) * backLenMul, isYuki ? 0.056 : 0.070, isYuki ? -0.054 : -0.040, isLongHair ? 0.11 : 0.026, -0.016, false],
-    [-0.124, headH + 0.056, (isLongHair ? 0.590 : 0.272) * backLenMul, isYuki ? 0.058 : 0.064, isYuki ? -0.036 : -0.036, isLongHair ? 0.10 : 0.024, -0.010, true],
-    [-0.084, headH + 0.064, (isLongHair ? 0.660 : 0.304) * backLenMul, isYuki ? 0.058 : 0.072, isYuki ? -0.058 : -0.052, isLongHair ? 0.115 : 0.034, -0.006, false],
-    [-0.042, headH + 0.068, (isLongHair ? 0.620 : 0.286) * backLenMul, isYuki ? 0.056 : 0.064, isYuki ? -0.038 : -0.040, isLongHair ? 0.105 : 0.028, -0.003, true],
-    [ 0.000, headH + 0.070, (isLongHair ? 0.700 : 0.318) * backLenMul, isYuki ? 0.060 : 0.074, isYuki ? -0.060 : -0.054, isLongHair ? 0.12 : 0.036,  0.000, false],
-    [ 0.042, headH + 0.068, (isLongHair ? 0.625 : 0.286) * backLenMul, isYuki ? 0.056 : 0.064, isYuki ? -0.038 : -0.040, isLongHair ? 0.105 : 0.028,  0.003, true],
-    [ 0.084, headH + 0.064, (isLongHair ? 0.655 : 0.304) * backLenMul, isYuki ? 0.058 : 0.072, isYuki ? -0.058 : -0.051, isLongHair ? 0.115 : 0.034,  0.006, false],
-    [ 0.124, headH + 0.056, (isLongHair ? 0.595 : 0.272) * backLenMul, isYuki ? 0.058 : 0.064, isYuki ? -0.036 : -0.036, isLongHair ? 0.10 : 0.024,  0.010, true],
-    [ 0.164, headH + 0.046, (isLongHair ? 0.562 : 0.246) * backLenMul, isYuki ? 0.056 : 0.070, isYuki ? -0.054 : -0.040, isLongHair ? 0.11 : 0.026,  0.016, false],
+    [-0.164, headH + 0.046, (isLongHair ? 0.560 : 0.232) * backLenMul, isYuki ? 0.056 : 0.070, isYuki ? -0.054 : -0.040, isLongHair ? 0.11 : 0.088, -0.040, false],
+    [-0.124, headH + 0.056, (isLongHair ? 0.590 : 0.254) * backLenMul, isYuki ? 0.058 : 0.064, isYuki ? -0.036 : -0.036, isLongHair ? 0.10 : 0.082, -0.024, true],
+    [-0.084, headH + 0.064, (isLongHair ? 0.660 : 0.282) * backLenMul, isYuki ? 0.058 : 0.072, isYuki ? -0.058 : -0.052, isLongHair ? 0.115 : 0.110, -0.012, false],
+    [-0.042, headH + 0.068, (isLongHair ? 0.620 : 0.266) * backLenMul, isYuki ? 0.056 : 0.064, isYuki ? -0.038 : -0.040, isLongHair ? 0.105 : 0.095, -0.006, true],
+    [ 0.000, headH + 0.070, (isLongHair ? 0.700 : 0.296) * backLenMul, isYuki ? 0.060 : 0.074, isYuki ? -0.060 : -0.054, isLongHair ? 0.12 : 0.118,  0.000, false],
+    [ 0.042, headH + 0.068, (isLongHair ? 0.625 : 0.266) * backLenMul, isYuki ? 0.056 : 0.064, isYuki ? -0.038 : -0.040, isLongHair ? 0.105 : 0.095,  0.006, true],
+    [ 0.084, headH + 0.064, (isLongHair ? 0.655 : 0.282) * backLenMul, isYuki ? 0.058 : 0.072, isYuki ? -0.058 : -0.051, isLongHair ? 0.115 : 0.110,  0.012, false],
+    [ 0.124, headH + 0.056, (isLongHair ? 0.595 : 0.254) * backLenMul, isYuki ? 0.058 : 0.064, isYuki ? -0.036 : -0.036, isLongHair ? 0.10 : 0.082,  0.024, true],
+    [ 0.164, headH + 0.046, (isLongHair ? 0.562 : 0.232) * backLenMul, isYuki ? 0.056 : 0.070, isYuki ? -0.054 : -0.040, isLongHair ? 0.11 : 0.088,  0.040, false],
   ];
   backOuter.forEach(([x, yTop, len, w, zOff, flareRx, rz, isRec], i) => {
     const g = new THREE.Group();
@@ -3550,35 +3550,27 @@ export function buildSculptedYukiRig(
   //   y=0.540 (local -0.335): [-0.083 .. +0.076]
   //   y=0.480 (local -0.395): [-0.078 .. +0.064] (knee center cz = -0.007!)
   const thighProfile: LoftRing[] = [
-    { y: -0.412, rx: 0.062, rzFront: 0.067, rzBack: 0.067, cz: -0.007 },
-    { y: -0.335, rx: 0.068, rzFront: 0.076, rzBack: 0.078, cz: -0.004 },
-    { y: -0.275, rx: 0.079, rzFront: 0.084, rzBack: 0.084, cz:  0.000 },
-    { y: -0.225, rx: 0.088, rzFront: 0.091, rzBack: 0.089, cz:  0.002 },
-    { y: -0.195, rx: 0.093, rzFront: 0.097, rzBack: 0.094, cz:  0.005 },
-    { y: -0.155, rx: 0.097, rzFront: 0.106, rzBack: 0.105, cz:  0.001 },
-    { y: -0.090, rx: 0.088, rzFront: 0.094, rzBack: 0.096, cz:  0.000 },
-    { y: -0.020, rx: 0.078, rzFront: 0.076, rzBack: 0.082, cz:  0.000 },
-    { y:  0.032, rx: 0.062, rzFront: 0.058, rzBack: 0.064, cz:  0.000 },
+    { y: -0.412, rx: 0.059, rzFront: 0.067, rzBack: 0.067, cx: 0.000, cz: -0.007 },
+    { y: -0.335, rx: 0.070, rzFront: 0.076, rzBack: 0.078, cx: 0.002, cz: -0.004 },
+    { y: -0.275, rx: 0.084, rzFront: 0.084, rzBack: 0.084, cx: 0.005, cz:  0.000 },
+    { y: -0.225, rx: 0.094, rzFront: 0.091, rzBack: 0.089, cx: 0.006, cz:  0.002 },
+    { y: -0.195, rx: 0.100, rzFront: 0.097, rzBack: 0.094, cx: 0.008, cz:  0.005 },
+    { y: -0.155, rx: 0.106, rzFront: 0.106, rzBack: 0.105, cx: 0.010, cz:  0.001 },
+    { y: -0.090, rx: 0.094, rzFront: 0.094, rzBack: 0.096, cx: 0.006, cz:  0.000 },
+    { y: -0.020, rx: 0.082, rzFront: 0.076, rzBack: 0.082, cx: 0.002, cz:  0.000 },
+    { y:  0.032, rx: 0.064, rzFront: 0.058, rzBack: 0.064, cx: 0.000, cz:  0.000 },
   ];
 
   // Exact SIDE calf S-curve relative to shin pivot (shin.z = -0.007, shin.y = world 0.480 m!):
-  //   y=0.480 (local  0.000): world [-0.078 .. +0.064] -> local [-0.071 .. +0.071] (cz=0)
-  //   y=0.420 (local -0.060): world [-0.104 .. +0.050] -> local [-0.097 .. +0.057] (cz=-0.020)
-  //   y=0.380 (local -0.100): world [-0.119 .. +0.040] -> local [-0.112 .. +0.047] (cz=-0.032)
-  //   y=0.340 (local -0.140): world [-0.128 .. +0.036] -> local [-0.121 .. +0.043] (cz=-0.039) PEAK CALF!
-  //   y=0.300 (local -0.180): world [-0.126 .. +0.028] -> local [-0.119 .. +0.035] (cz=-0.042)
-  //   y=0.260 (local -0.220): world [-0.121 .. +0.024] -> local [-0.114 .. +0.031] (cz=-0.041)
-  //   y=0.220 (local -0.260): world [-0.116 .. +0.017] -> local [-0.109 .. +0.024] (cz=-0.042)
-  //   y=0.140 (local -0.340): ankle set back at world z = -0.050 (local cz = -0.043!)
   const shinProfile: LoftRing[] = [
-    { y: -0.348, rx: 0.044, rzFront: 0.049, rzBack: 0.051, cz: -0.043 },
-    { y: -0.260, rx: 0.048, rzFront: 0.056, rzBack: 0.058, cz: -0.042 },
-    { y: -0.220, rx: 0.053, rzFront: 0.062, rzBack: 0.064, cz: -0.041 },
-    { y: -0.180, rx: 0.058, rzFront: 0.068, rzBack: 0.070, cz: -0.042 },
-    { y: -0.140, rx: 0.062, rzFront: 0.073, rzBack: 0.075, cz: -0.039 },
-    { y: -0.100, rx: 0.060, rzFront: 0.070, rzBack: 0.072, cz: -0.032 },
-    { y: -0.060, rx: 0.059, rzFront: 0.068, rzBack: 0.069, cz: -0.020 },
-    { y:  0.014, rx: 0.058, rzFront: 0.064, rzBack: 0.064, cz:  0.000 },
+    { y: -0.348, rx: 0.042, rzFront: 0.049, rzBack: 0.051, cx: 0.000, cz: -0.043 },
+    { y: -0.260, rx: 0.050, rzFront: 0.056, rzBack: 0.058, cx: 0.002, cz: -0.042 },
+    { y: -0.220, rx: 0.056, rzFront: 0.062, rzBack: 0.064, cx: 0.003, cz: -0.041 },
+    { y: -0.180, rx: 0.062, rzFront: 0.068, rzBack: 0.070, cx: 0.004, cz: -0.042 },
+    { y: -0.140, rx: 0.067, rzFront: 0.073, rzBack: 0.075, cx: 0.005, cz: -0.039 },
+    { y: -0.100, rx: 0.063, rzFront: 0.070, rzBack: 0.072, cx: 0.003, cz: -0.032 },
+    { y: -0.060, rx: 0.059, rzFront: 0.068, rzBack: 0.069, cx: 0.001, cz: -0.020 },
+    { y:  0.014, rx: 0.056, rzFront: 0.064, rzBack: 0.064, cx: 0.000, cz:  0.000 },
   ];
 
   const offsetRings = (rings: LoftRing[], dr: number): LoftRing[] =>
@@ -3601,6 +3593,8 @@ export function buildSculptedYukiRig(
   };
 
   function buildLeg(side: -1 | 1) {
+    const sideThigh: LoftRing[] = thighProfile.map((r) => ({ ...r, cx: (r.cx ?? 0) * side }));
+    const sideShin: LoftRing[] = shinProfile.map((r) => ({ ...r, cx: (r.cx ?? 0) * side }));
     const thigh = new THREE.Group();
     thigh.position.set(side * 0.089, -0.11, 0);
     pelvis.add(thigh);
@@ -3619,7 +3613,7 @@ export function buildSculptedYukiRig(
     bareThighGroup.add(hipBridge);
 
     const bareThighGeo = trackGeo(
-      buildFacetedLoft(thighProfile, {
+      buildFacetedLoft(sideThigh, {
         segments: 14,
         subdivisions: 1,
         phaseOffset: Math.PI / 14,
@@ -3647,9 +3641,9 @@ export function buildSculptedYukiRig(
     thigh.add(stockThighGroup);
 
     const stockingThighRings: LoftRing[] = [
-      ...offsetRings(thighProfile, 0.0040).filter((r) => r.y <= -0.240),
-      { y: -0.218, rx: 0.094, rzFront: 0.097, rzBack: 0.095, cz: 0.003 },
-      { y: -0.203, rx: 0.096, rzFront: 0.100, rzBack: 0.098, cz: 0.004 },
+      ...offsetRings(sideThigh, 0.0040).filter((r) => r.y <= -0.240),
+      { y: -0.218, rx: 0.100, rzFront: 0.097, rzBack: 0.095, cx: side * 0.007, cz: 0.003 },
+      { y: -0.203, rx: 0.102, rzFront: 0.100, rzBack: 0.098, cx: side * 0.008, cz: 0.004 },
     ];
     const stockingThighGeo = trackGeo(
       buildFacetedLoft(stockingThighRings, {
@@ -3696,7 +3690,7 @@ export function buildSculptedYukiRig(
     bareShinGroup.name = side > 0 ? 'bare_shin_group_l' : 'bare_shin_group_r';
     shin.add(bareShinGroup);
     const bareShinGeo = trackGeo(
-      buildFacetedLoft(shinProfile, {
+      buildFacetedLoft(sideShin, {
         segments: 14,
         subdivisions: 1,
         phaseOffset: Math.PI / 14,
@@ -3714,7 +3708,7 @@ export function buildSculptedYukiRig(
     stockShinGroup.name = side > 0 ? 'stocking_shin_group_l' : 'stocking_shin_group_r';
     shin.add(stockShinGroup);
     const stockingShinGeo = trackGeo(
-      buildFacetedLoft(offsetRings(shinProfile, 0.0040), {
+      buildFacetedLoft(offsetRings(sideShin, 0.0040), {
         segments: 14,
         subdivisions: 1,
         phaseOffset: Math.PI / 14,
@@ -3743,7 +3737,7 @@ export function buildSculptedYukiRig(
     shortsLegGroup.name = `alt_shorts_leg_${side > 0 ? 'l' : 'r'}`;
     thigh.add(shortsLegGroup);
     const shortsLegRings = offsetRings(
-      thighProfile.filter((r) => r.y >= -0.195),
+      sideThigh.filter((r) => r.y >= -0.195),
       0.0115
     );
     const shortsLegGeo = trackGeo(
@@ -3769,7 +3763,7 @@ export function buildSculptedYukiRig(
     pantsThighGroup.name = `alt_pants_thigh_${side > 0 ? 'l' : 'r'}`;
     thigh.add(pantsThighGroup);
     const pantsThighGeo = trackGeo(
-      buildFacetedLoft(offsetRings(thighProfile, 0.0095), {
+      buildFacetedLoft(offsetRings(sideThigh, 0.0095), {
         segments: 14,
         subdivisions: 1,
         phaseOffset: Math.PI / 14,
@@ -3791,7 +3785,7 @@ export function buildSculptedYukiRig(
     pantsShinGroup.name = `alt_pants_shin_${side > 0 ? 'l' : 'r'}`;
     shin.add(pantsShinGroup);
     const pantsShinGeo = trackGeo(
-      buildFacetedLoft(offsetRings(shinProfile, 0.0095), {
+      buildFacetedLoft(offsetRings(sideShin, 0.0095), {
         segments: 14,
         subdivisions: 1,
         phaseOffset: Math.PI / 14,
@@ -3809,7 +3803,7 @@ export function buildSculptedYukiRig(
     thigh.add(wideThighGroup);
     const wideThighGeo = trackGeo(
       buildFacetedLoft(
-        thighProfile.map((r) => ({
+        sideThigh.map((r) => ({
           ...r,
           rx: Math.max(r.rx + 0.022, 0.098),
           rzFront: Math.max(r.rzFront + 0.022, 0.102),
@@ -3837,7 +3831,7 @@ export function buildSculptedYukiRig(
     shin.add(wideShinGroup);
     const wideShinGeo = trackGeo(
       buildFacetedLoft(
-        shinProfile.map((r) => {
+        sideShin.map((r) => {
           const flare = r.y < -0.22 ? (-0.22 - r.y) * 0.10 : 0;
           return {
             ...r,

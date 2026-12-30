@@ -38,6 +38,12 @@ import {
   type ModelPartId,
   type PartVisibilityMap,
 } from './mod/sculptedRig';
+import {
+  DEFAULT_INTERACT_TUNING,
+  type InteractionAnimId,
+  type InteractionTuning,
+  type InteractTuningMap,
+} from './mod/physicsAndAnim';
 import { exportModZip } from './mod/modFiles';
 
 const ANIMATIONS: { id: AnimationId; label: string }[] = [
@@ -52,8 +58,64 @@ const ANIMATIONS: { id: AnimationId; label: string }[] = [
   { id: 'takeoff_shoes', label: 'Разувание' },
   { id: 'takeoff_stockings', label: 'Снять чулки' },
   { id: 'hug', label: 'Обнять' },
+  { id: 'headpat', label: 'Гладить' },
+  { id: 'spank', label: 'Шлёпнуть' },
+  { id: 'squeeze', label: 'Жмякать' },
+  { id: 'thigh_stroke', label: 'По бедру' },
   { id: 'bed_sleep', label: 'Сон (на спине)' },
 ];
+
+const isInteractionAnim = (id: AnimationId): id is InteractionAnimId =>
+  id === 'hug' || id === 'headpat' || id === 'spank' || id === 'squeeze' || id === 'thigh_stroke';
+
+type TuningFieldSpec = {
+  key: keyof InteractionTuning;
+  label: string;
+  step: number;
+  min: number;
+  max: number;
+  unit?: string;
+};
+
+const INTERACT_TUNING_SPECS: Record<InteractionAnimId, TuningFieldSpec[]> = {
+  hug: [
+    { key: 'dist', label: 'Дистанция', step: 0.02, min: 0.2, max: 1.1, unit: 'м' },
+    { key: 'armPitch', label: 'Руки (высота)', step: 0.04, min: -2.6, max: 0.2 },
+    { key: 'armYaw', label: 'Руки (свед.)', step: 0.02, min: 0.0, max: 0.9 },
+    { key: 'bodyPitch', label: 'Наклон игрока', step: 0.02, min: -0.2, max: 0.6 },
+    { key: 'girlLean', label: 'Наклон девушки', step: 0.02, min: -0.1, max: 0.8 },
+  ],
+  headpat: [
+    { key: 'dist', label: 'Дистанция', step: 0.02, min: 0.2, max: 1.1, unit: 'м' },
+    { key: 'armPitch', label: 'Рука (высота)', step: 0.04, min: -3.0, max: -1.2 },
+    { key: 'armYaw', label: 'Рука (вбок)', step: 0.02, min: -0.8, max: 0.8 },
+    { key: 'armRoll', label: 'Рука (крен)', step: 0.02, min: -0.8, max: 0.8 },
+    { key: 'bodyPitch', label: 'Наклон игрока', step: 0.02, min: -0.2, max: 0.6 },
+    { key: 'girlLean', label: 'Наклон девушки', step: 0.02, min: -0.1, max: 0.8 },
+  ],
+  spank: [
+    { key: 'dist', label: 'Дистанция', step: 0.02, min: 0.2, max: 1.1, unit: 'м' },
+    { key: 'girlLean', label: 'Наклон девушки', step: 0.04, min: 0.0, max: 1.1 },
+    { key: 'armPitch', label: 'Рука (высота)', step: 0.04, min: -1.5, max: 0.2 },
+    { key: 'armYaw', label: 'Рука (свед.)', step: 0.02, min: -1.0, max: 0.6 },
+    { key: 'bodyPitch', label: 'Наклон игрока', step: 0.02, min: -0.2, max: 0.6 },
+  ],
+  squeeze: [
+    { key: 'dist', label: 'Дистанция', step: 0.02, min: 0.25, max: 1.1, unit: 'м' },
+    { key: 'armPitch', label: 'Руки (высота)', step: 0.02, min: -2.2, max: -0.6 },
+    { key: 'armYaw', label: 'Руки (свед.)', step: 0.02, min: 0.0, max: 0.9 },
+    { key: 'armRoll', label: 'Руки (наклон)', step: 0.02, min: -0.6, max: 0.6 },
+    { key: 'bodyPitch', label: 'Наклон игрока', step: 0.02, min: -0.2, max: 0.6 },
+  ],
+  thigh_stroke: [
+    { key: 'dist', label: 'Дистанция', step: 0.02, min: 0.5, max: 1.15, unit: 'м' },
+    { key: 'armPitch', label: 'Рука (высота)', step: 0.02, min: -1.45, max: -0.6 },
+    { key: 'armYaw', label: 'Рука (вбок)', step: 0.02, min: -0.5, max: 0.1 },
+    { key: 'armRoll', label: 'Рука (крен)', step: 0.02, min: -0.3, max: 0.3 },
+    { key: 'bodyPitch', label: 'Наклон игрока', step: 0.02, min: -0.05, max: 0.55 },
+    { key: 'girlLean', label: 'Наклон девушки', step: 0.02, min: -0.1, max: 0.4 },
+  ],
+};
 
 const CAMERA_PRESETS: { id: CameraPresetId; label: string }[] = [
   { id: 'full', label: 'Спереди' },
@@ -84,6 +146,33 @@ export default function App() {
   const [steveAngleDeg, setSteveAngleDeg] = useState(28);
   const [steveDist, setSteveDist] = useState(1.25);
   const [steveOrbit, setSteveOrbit] = useState(false);
+  const [interactTuning, setInteractTuning] = useState<InteractTuningMap>(() => ({
+    hug: { ...DEFAULT_INTERACT_TUNING.hug },
+    headpat: { ...DEFAULT_INTERACT_TUNING.headpat },
+    spank: { ...DEFAULT_INTERACT_TUNING.spank },
+    squeeze: { ...DEFAULT_INTERACT_TUNING.squeeze },
+    thigh_stroke: { ...DEFAULT_INTERACT_TUNING.thigh_stroke },
+  }));
+
+  const stepInteractTuning = (
+    mode: InteractionAnimId,
+    spec: TuningFieldSpec,
+    dir: -1 | 1
+  ) => {
+    setInteractTuning((prev) => {
+      const nextVal = Math.round(
+        Math.min(spec.max, Math.max(spec.min, prev[mode][spec.key] + dir * spec.step)) * 100
+      ) / 100;
+      return { ...prev, [mode]: { ...prev[mode], [spec.key]: nextVal } };
+    });
+  };
+
+  const resetInteractTuning = (mode: InteractionAnimId) => {
+    setInteractTuning((prev) => ({
+      ...prev,
+      [mode]: { ...DEFAULT_INTERACT_TUNING[mode] },
+    }));
+  };
 
   const [dockTab, setDockTab] = useState<DockTab>('anim');
   const [dockOpen, setDockOpen] = useState(true);
@@ -182,6 +271,7 @@ export default function App() {
         steveOrbit={steveOrbit}
         outfit={outfits[character === 'sora' ? 'sara' : character]}
         showWardrobeProp={showWardrobeProp}
+        interactTuning={interactTuning}
       />
 
       {/* Non-overlapping responsive top header bar */}
@@ -360,7 +450,7 @@ export default function App() {
                   onClick={() => setShowSteve((prev) => !prev)}
                   title="Показать Стива из Minecraft (Юки следит за ним головой)"
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 transition cursor-pointer ${
-                    showSteve || animation === 'hug'
+                    showSteve || isInteractionAnim(animation)
                       ? 'bg-[#2a3347] border-[#5f78ab] text-white'
                       : 'bg-transparent border-white/12 text-[#b6c0d6] hover:text-white'
                   }`}
@@ -402,7 +492,58 @@ export default function App() {
               </div>
             </div>
 
-            {showSteve && animation !== 'hug' && (
+            {isInteractionAnim(animation) && (
+              <div className="flex flex-col gap-1.5 pb-2 border-b border-white/10 text-[11px] text-[#cfd7e8]">
+                <div className="flex items-center justify-between gap-2 px-0.5">
+                  <span className="font-semibold text-[#9bb6ff]">
+                    Подгонка: {ANIMATIONS.find((a) => a.id === animation)?.label}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => resetInteractTuning(animation)}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#1b212f] hover:bg-[#2a3347] text-[#b6c0d6] hover:text-white transition cursor-pointer"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    Сброс
+                  </button>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {INTERACT_TUNING_SPECS[animation].map((spec) => {
+                    const val = interactTuning[animation][spec.key];
+                    return (
+                      <div
+                        key={spec.key}
+                        className="flex items-center gap-1 bg-[#181e2b] border border-white/10 rounded-lg px-1.5 py-1 whitespace-nowrap"
+                      >
+                        <span className="text-[#b6c0d6] mr-0.5">{spec.label}</span>
+                        <button
+                          type="button"
+                          onClick={() => stepInteractTuning(animation, spec, -1)}
+                          aria-label={`Уменьшить ${spec.label}`}
+                          className="w-7 h-7 flex items-center justify-center rounded-md bg-[#242d40] hover:bg-[#32405c] active:bg-[#3f5073] text-white text-base font-bold leading-none cursor-pointer transition select-none"
+                        >
+                          −
+                        </button>
+                        <span className="font-mono tabular-nums font-semibold text-[#f3f6fb] min-w-[46px] text-center">
+                          {val.toFixed(2)}
+                          {spec.unit ? ` ${spec.unit}` : ''}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => stepInteractTuning(animation, spec, 1)}
+                          aria-label={`Увеличить ${spec.label}`}
+                          className="w-7 h-7 flex items-center justify-center rounded-md bg-[#242d40] hover:bg-[#32405c] active:bg-[#3f5073] text-white text-base font-bold leading-none cursor-pointer transition select-none"
+                        >
+                          +
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {showSteve && !isInteractionAnim(animation) && (
               <div className="flex flex-wrap items-center justify-center gap-3 pb-2 border-b border-white/10 text-[11px] text-[#cfd7e8]">
                 <button
                   type="button"

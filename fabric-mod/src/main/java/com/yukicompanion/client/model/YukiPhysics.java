@@ -42,6 +42,16 @@ public final class YukiPhysics {
     private float nextGestureCooldown;
     private boolean prevSitting = false;
 
+    // Irregular glance down at her own chest, then back up at the player
+    private float nextChestGlanceCooldown;
+    private float chestGlanceTime = 0.0F;
+    private float chestGlanceHold = 1.4F;
+    private float prevChestGlanceTimeSec = -1.0F;
+    public float chestGlanceWeight = 0.0F;
+    public float chestGlanceSide = 1.0F;
+    public float spankRearKick = 0.0F;
+    public float skirtSideLift = 0.0F;
+
     private float prevTimeSec = -1.0F;
     private float prevGestureTimeSec = -1.0F;
     private float prevHeadYaw = 0.0F;
@@ -50,6 +60,7 @@ public final class YukiPhysics {
     public YukiPhysics(YukiRigData rig, long seed) {
         this.rng = new Random(seed * 341873128712L + 132897987541L);
         this.nextGestureCooldown = 12.0F + rng.nextFloat() * 18.0F;
+        this.nextChestGlanceCooldown = 3.0F + rng.nextFloat() * 5.0F;
         int radSegs = Math.max(0, rig.skirtRadialSegs);
         int vertCount = rig.skirtVerticalRings * (radSegs + 1);
         this.colFlare = new float[radSegs];
@@ -123,6 +134,45 @@ public final class YukiPhysics {
         gestureWeight = fadeIn * fadeOut;
     }
 
+    public void updateChestGlance(float animationProgress, boolean allowed) {
+        float timeSec = animationProgress / 20.0F;
+        float dt = (prevChestGlanceTimeSec < 0.0F) ? 0.016F
+                : Math.min(0.05F, Math.max(0.001F, timeSec - prevChestGlanceTimeSec));
+        prevChestGlanceTimeSec = timeSec;
+        if (!allowed) {
+            chestGlanceWeight = 0.0F;
+            chestGlanceTime = 0.0F;
+            return;
+        }
+        if (chestGlanceTime <= 0.0F) {
+            chestGlanceWeight = 0.0F;
+            nextChestGlanceCooldown -= dt;
+            if (nextChestGlanceCooldown <= 0.0F) {
+                chestGlanceHold = 1.15F + rng.nextFloat() * 0.75F;
+                chestGlanceSide = rng.nextBoolean() ? 1.0F : -1.0F;
+                chestGlanceTime = dt;
+            }
+            return;
+        }
+        float fadeIn = 0.36F;
+        float fadeOut = 0.42F;
+        float dur = fadeIn + chestGlanceHold + fadeOut;
+        chestGlanceTime += dt;
+        if (chestGlanceTime >= dur) {
+            chestGlanceTime = 0.0F;
+            chestGlanceWeight = 0.0F;
+            nextChestGlanceCooldown = 4.2F + rng.nextFloat() * 7.0F;
+            return;
+        }
+        if (chestGlanceTime < fadeIn) {
+            chestGlanceWeight = smoothstep(0.0F, fadeIn, chestGlanceTime);
+        } else if (chestGlanceTime > fadeIn + chestGlanceHold) {
+            chestGlanceWeight = 1.0F - smoothstep(fadeIn + chestGlanceHold, dur, chestGlanceTime);
+        } else {
+            chestGlanceWeight = 1.0F;
+        }
+    }
+
     private static float smoothstep(float e0, float e1, float x) {
         float t = clamp((x - e0) / Math.max(1e-5F, e1 - e0), 0.0F, 1.0F);
         return t * t * (3.0F - 2.0F * t);
@@ -162,7 +212,9 @@ public final class YukiPhysics {
                 float sinA = (float) Math.sin(a);
 
                 float breeze = effWind * (0.020F + 0.018F * (float) Math.sin(timeSec * 3.0F + a * 2.0F) + 0.008F * cosA);
-                float rest = Math.max(-0.008F, breeze);
+                float rearKick = spankRearKick * Math.max(0.0F, -sinA);
+                float sideRipple = skirtSideLift * Math.max(0.0F, cosA) * (0.75F + 0.25F * (float) Math.sin(timeSec * 6.5F + a * 3.0F));
+                float rest = Math.max(-0.008F, breeze) + rearKick + sideRipple;
 
                 float fl = colFlare[s];
                 float vel = colVel[s];

@@ -28,10 +28,71 @@ export type AnimationId =
   | 'takeoff_shoes'
   | 'takeoff_stockings'
   | 'hug'
+  | 'headpat'
+  | 'spank'
+  | 'squeeze'
+  | 'thigh_stroke'
   | 'bed_sleep';
+
+export type InteractionAnimId = 'hug' | 'headpat' | 'spank' | 'squeeze' | 'thigh_stroke';
+
+export interface InteractionTuning {
+  dist: number;
+  armPitch: number;
+  armYaw: number;
+  armRoll: number;
+  bodyPitch: number;
+  girlLean: number;
+}
+
+export type InteractTuningMap = Record<InteractionAnimId, InteractionTuning>;
+
+export const DEFAULT_INTERACT_TUNING: InteractTuningMap = {
+  hug: { dist: 0.45, armPitch: -1.16, armYaw: 0.24, armRoll: 0.04, bodyPitch: 0.14, girlLean: 0.14 },
+  headpat: { dist: 0.46, armPitch: -2.5, armYaw: -0.22, armRoll: 0.28, bodyPitch: 0.08, girlLean: 0.14 },
+  spank: { dist: 0.56, armPitch: -0.58, armYaw: -0.4, armRoll: 0.04, bodyPitch: 0.14, girlLean: 0.28 },
+  squeeze: { dist: 0.67, armPitch: -1.44, armYaw: 0.38, armRoll: 0.0, bodyPitch: 0.04, girlLean: 0.0 },
+  thigh_stroke: { dist: 0.80, armPitch: -0.96, armYaw: -0.21, armRoll: 0.04, bodyPitch: 0.22, girlLean: 0.08 },
+};
 
 export type IdleMood = 'calm' | 'hands_back' | 'stretch' | 'look_around' | 'shy_glance';
 export type SitMood = 'swing_alt' | 'swing_both' | 'still' | 'look';
+
+/**
+ * Irregular organic glance down at her own chest, then raising her eyes back up.
+ * Uses varying cycle intervals (4.2s..11.2s) and hold durations (1.1s..1.9s) so it never feels robotic.
+ */
+export function getChestGlance(t: number, seed = 1): { weight: number; side: number } {
+  const hash = (n: number) => {
+    const x = Math.sin(n * 127.1 + seed * 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  let cursor = 2.0 + hash(0) * 3.5;
+  for (let i = 1; i <= 40; i++) {
+    const hold = 1.15 + hash(i * 3.1) * 0.75;
+    const fadeIn = 0.36;
+    const fadeOut = 0.42;
+    const dur = fadeIn + hold + fadeOut;
+    if (t >= cursor && t < cursor + dur) {
+      const local = t - cursor;
+      let w = 1.0;
+      if (local < fadeIn) {
+        const u = local / fadeIn;
+        w = u * u * (3 - 2 * u);
+      } else if (local > fadeIn + hold) {
+        const u = (local - fadeIn - hold) / fadeOut;
+        w = 1 - u * u * (3 - 2 * u);
+      }
+      return { weight: w, side: hash(i * 7.3) > 0.5 ? 1 : -1 };
+    }
+    const gap = 4.2 + hash(i * 5.7) * 7.0;
+    cursor += dur + gap;
+    if (cursor > t) break;
+  }
+  // Seamless wrap for very long sessions (t > ~360s)
+  if (t > cursor) return getChestGlance(t % 120.0, seed + 17);
+  return { weight: 0, side: 1 };
+}
 
 export function getIdleContextMood(t: number): IdleMood {
   // 64s calm-first cycle (~70% serene breathing, brief rare 4-5s gestures)
@@ -247,7 +308,9 @@ export function resetPeelableStockings(rig: YukiRig, phys: YukiPhysicsState) {
 export function evaluateAnimePose(
   anim: AnimationId,
   t: number,
-  alignNeutral = false
+  alignNeutral = false,
+  interactTuning: InteractTuningMap = DEFAULT_INTERACT_TUNING,
+  isHana = false
 ): AnimPose {
   // Neutral symmetric orthographic reference pose for millimeter-exact 1:1 tracing
   if (alignNeutral) {
@@ -1135,56 +1198,278 @@ export function evaluateAnimePose(
       1.24
     );
   } else if (anim === 'hug') {
-    // Tender hug with Steve: Yuki leans gently forward with her cheek resting softly
-    // against Steve's chest (clear of his blocky face!), arms wrap outside his waist/sides,
-    // and her right knee adorably bends backward!
-    const cuddle = Math.sin(t * 1.45);
-    pose.pelvisY = 0.96 + breath * 0.002;
-    pose.pelvisZ = -0.02;
-    pose.pelvisRx = 0.06;
-    pose.pelvisRy = 0.02 + cuddle * 0.02;
-    pose.pelvisRz = -0.02 + cuddle * 0.018;
+    // Tender deep hug synced to player waist-hugging arms (Yuki's arms wrap HIGHER over shoulders -> zero clip!)
+    const tune = interactTuning.hug;
+    const squeeze = 0.5 + 0.5 * Math.sin(t * 1.9);
+    const sqHold = Math.pow(squeeze, 1.35);
+    const hugSway = Math.sin(t * 1.2);
+    const sigh = Math.sin(t * 1.9 - 0.8);
+    pose.pelvisY = 0.985 - sqHold * 0.008;
+    pose.pelvisZ = 0.0;
+    pose.pelvisRx = 0.0;
+    pose.pelvisRy = 0.0;
+    pose.pelvisRz = hugSway * 0.014;
 
-    pose.spineRx = 0.16 + breath * 0.012;
-    pose.spineRy = -0.03 + cuddle * 0.015;
-    pose.chestRx = 0.04;
-    pose.neckRx = -0.02;
-    // Head nestled sideways against Steve's upper chest/collarbone (outside/below his chin!)
-    pose.headRx = -0.10;
-    pose.headRy = 0.56;
-    pose.headRz = -0.26 + cuddle * 0.025;
+    pose.spineRx = tune.girlLean + sqHold * 0.036;
+    pose.spineRy = hugSway * 0.024;
+    pose.spineRz = hugSway * 0.028;
+    pose.chestRx = sigh * 0.022;
+    pose.neckRx = sqHold * 0.025;
+    pose.headRx = 0.08 + sqHold * 0.042;
+    pose.headRy = 0.44 + hugSway * 0.04;
+    pose.headRz = -0.22 - hugSway * 0.032 - sqHold * 0.03;
 
-    // Arms reach cleanly OUTSIDE Steve's torso (±0.225) and curve around his back/waist!
-    pose.lShRx = -0.10;
-    pose.lShRz = 0.10;
-    pose.lUaRx = -1.16 + cuddle * 0.018;
-    pose.lUaRy = -0.10;
-    pose.lUaRz = 0.52;
-    pose.lFaRx = -0.56;
-    pose.lFaRz = -0.24;
-    pose.lHdRz = -0.18;
+    // Alternating tender squeeze wave between left and right arms
+    const altL = 0.5 + 0.5 * Math.sin(t * 1.9 - 0.35);
+    const altR = 0.5 + 0.5 * Math.sin(t * 1.9 + 0.35);
+    pose.lUaRx = -1.52 - altL * 0.045;
+    pose.lUaRy = -0.10 - altL * 0.032;
+    pose.lUaRz = 0.36;
+    pose.lFaRx = -0.56 - altL * 0.055;
+    pose.lFaRz = -0.20;
 
-    pose.rShRx = -0.10;
-    pose.rShRz = -0.10;
-    pose.rUaRx = -1.08 - cuddle * 0.018;
-    pose.rUaRy = 0.10;
-    pose.rUaRz = -0.52;
-    pose.rFaRx = -0.62;
-    pose.rFaRz = 0.24;
-    pose.rHdRz = 0.18;
+    pose.rUaRx = -1.52 - altR * 0.045;
+    pose.rUaRy = 0.10 + altR * 0.032;
+    pose.rUaRz = -0.36;
+    pose.rFaRx = -0.56 - altR * 0.055;
+    pose.rFaRz = 0.20;
 
-    // Left standing leg steady, RIGHT leg adorably bent backward at the knee!
-    pose.lThRx = -0.02;
-    pose.lThRz = 0.015;
-    pose.lShnRx = 0.04;
-    pose.lFtRx = -0.02;
-
-    pose.rThRx = 0.14;
-    pose.rThRz = -0.05;
-    pose.rShnRx = 0.98 + Math.sin(t * 2.1) * 0.05;
-    pose.rFtRx = 0.36;
+    pose.lThRx = 0.0;
+    pose.lShnRx = sqHold * 0.035;
+    pose.lFtRx = 0.0;
+    pose.rThRx = 0.0;
+    pose.rShnRx = sqHold * 0.035;
+    pose.rFtRx = 0.0;
 
     pose.shadowScale = 1.04;
+  } else if (anim === 'headpat') {
+    // Blissful headpat reaction tracking the player's sweeping palm with soft knee bob
+    const tune = interactTuning.headpat;
+    const patOsc = Math.sin(t * 4.0);
+    const sweep = Math.sin(t * 2.0);
+    const bliss = 0.5 + 0.5 * Math.sin(t * 1.35);
+    pose.pelvisY = 0.985 - Math.abs(patOsc) * 0.008;
+    pose.pelvisZ = 0.0;
+    pose.pelvisRx = 0.0;
+    pose.pelvisRy = sweep * 0.02;
+    pose.pelvisRz = sweep * 0.015;
+
+    pose.spineRx = tune.girlLean + patOsc * 0.02;
+    pose.spineRy = sweep * 0.03;
+    pose.spineRz = sweep * 0.018;
+    pose.chestRx = bliss * 0.018;
+    pose.neckRx = 0.02;
+    pose.headRx = 0.15 + patOsc * 0.048;
+    pose.headRy = sweep * 0.065;
+    pose.headRz = 0.04 + 0.10 * sweep;
+
+    pose.lUaRx = -0.22 - bliss * 0.04;
+    pose.lUaRz = 0.14;
+    pose.lFaRx = -0.60 - bliss * 0.06;
+    pose.rUaRx = -0.22 - bliss * 0.04;
+    pose.rUaRz = -0.14;
+    pose.rFaRx = -0.60 - bliss * 0.06;
+
+    pose.lThRx = 0.0;
+    pose.lShnRx = Math.max(0, patOsc) * 0.04;
+    pose.lFtRx = 0.0;
+    pose.rThRx = 0.0;
+    pose.rShnRx = Math.max(0, patOsc) * 0.04;
+    pose.rFtRx = 0.0;
+
+    pose.shadowScale = 1.02;
+  } else if (anim === 'spank') {
+    // Doki-doki spank reaction: back to Steve, forward lean 0.28, sharp shoulder jolt,
+    // knee dip, subtle hip kick, trembling flustered breath, over-shoulder glance, hand near mouth, blushing!
+    const tune = interactTuning.spank;
+    const lean = tune.girlLean;
+    const u = (t / 1.8) % 1.0; // exact 36-tick MC cycle at 20 TPS
+    const impactSpike =
+      u >= 0.29 && u < 0.56
+        ? Math.sin(((u - 0.29) / 0.27) * Math.PI)
+        : 0;
+    const react =
+      u >= 0.29
+        ? Math.min(1, Math.max(0, (u - 0.29) / 0.08)) * Math.min(1, Math.max(0, (1 - u) / 0.36))
+        : 0;
+    const shiverDecay = u >= 0.30 ? Math.exp(-(u - 0.30) * 5.2) : 0;
+    const shiver = Math.sin(t * 28.0) * shiverDecay;
+    const hipKick = impactSpike * 0.095 + Math.sin(u * Math.PI * 2) * react * 0.025;
+    const kneeDip = impactSpike * 0.14 + react * 0.04;
+    // Brief shy flinch down on impact then gazing back straight over her right shoulder
+    const glanceBack = 1.0 - impactSpike * 0.16;
+
+    pose.pelvisY = 0.985 + impactSpike * 0.032 - kneeDip * 0.045;
+    pose.pelvisZ = -impactSpike * 0.024;
+    pose.pelvisRx = lean * 0.28 + impactSpike * 0.085;
+    pose.pelvisRy = Math.PI + hipKick * 0.55;
+    pose.pelvisRz = hipKick * 0.65;
+
+    pose.spineRx = lean * 0.72 + react * 0.095 + shiver * 0.012;
+    pose.spineRy = -0.28 - impactSpike * 0.09;
+    pose.spineRz = -hipKick * 0.42;
+    pose.chestRx = impactSpike * 0.05 + Math.sin(t * 4.8) * 0.018 * (0.4 + 0.6 * react);
+    pose.neckRx = -impactSpike * 0.04;
+    pose.headRx = 0.02 - lean * 0.45 - react * 0.04 + impactSpike * 0.11;
+    pose.headRy = -1.24 * glanceBack;
+    pose.headRz = -0.08 - impactSpike * 0.075 + shiver * 0.014;
+
+    // Right shoulder jolts slightly & hand hovers delicately right near her mouth/chin (eyes stay visible!)
+    pose.rShRx = -impactSpike * 0.08;
+    pose.rShRz = -impactSpike * 0.05;
+    pose.rUaRx = -1.18 - lean * 0.35 - react * 0.06 - impactSpike * 0.08;
+    pose.rUaRy = 0.28;
+    pose.rUaRz = -0.06;
+    pose.rFaRx = -1.56 - impactSpike * 0.06;
+    pose.rFaRz = 0.24;
+
+    // Left arm catches softly outward on startled recoil
+    pose.lShRx = -impactSpike * 0.06;
+    pose.lUaRx = -0.14 - react * 0.08 - impactSpike * 0.18;
+    pose.lUaRy = 0.0;
+    pose.lUaRz = 0.16 + impactSpike * 0.14;
+    pose.lFaRx = -0.42 - impactSpike * 0.26;
+    pose.lFaRz = 0.0;
+
+    pose.lThRx = -lean * 0.28 - kneeDip * 0.45;
+    pose.lShnRx = kneeDip;
+    pose.lFtRx = isHana ? 0.62 : 0.0;
+    pose.rThRx = -lean * 0.28 - kneeDip * 0.45;
+    pose.rShnRx = kneeDip;
+    pose.rFtRx = isHana ? 0.62 : 0.0;
+    if (isHana) {
+      pose.pelvisY += 0.036;
+    }
+
+    pose.shadowScale = 1.03;
+  } else if (anim === 'squeeze') {
+    // Completely planted, upright, symmetrical blushing pose ("Жмякать" — zero turning, zero bouncing, zero laughing!)
+    // Synchronized dual-phase doki-doki breath catch + subtle shy shoulder micro-tension + irregular chest glance!
+    const cg = getChestGlance(t, 2);
+    const wave = 0.5 + 0.5 * Math.sin(t * 1.9);
+    // Smooth hypnotic press -> brief breathless hold -> soft release
+    const pressHold = THREE.MathUtils.smoothstep(wave, 0.18, 0.82);
+    const breathCatch = Math.sin(t * 1.9 - 0.3) * 0.012 + pressHold * 0.022;
+    const microShiver = Math.sin(t * 22.0) * pressHold * 0.004;
+
+    pose.pelvisX = 0.0;
+    pose.pelvisY = isHana ? 0.985 + 0.036 : 0.985;
+    pose.pelvisZ = 0.0;
+    pose.pelvisRx = 0.0;
+    pose.pelvisRy = 0.0;
+    pose.pelvisRz = 0.0;
+
+    pose.spineRx = 0.0;
+    pose.spineRy = 0.0;
+    pose.spineRz = 0.0;
+    pose.chestRx = breathCatch + microShiver;
+    pose.neckRx = cg.weight * 0.07 + pressHold * 0.015;
+    pose.neckRy = 0.0;
+    pose.neckRz = 0.0;
+    pose.headRx = 0.06 + cg.weight * 0.30 + pressHold * 0.028;
+    pose.headRy = 0.0;
+    pose.headRz = 0.0;
+
+    // Symmetrical subtle inward shoulder draw & tiny trembling elbow tension on hold
+    pose.lShRx = 0.0;
+    pose.lShRz = pressHold * 0.032 + microShiver;
+    pose.rShRx = 0.0;
+    pose.rShRz = -pressHold * 0.032 - microShiver;
+    pose.lUaRx = -0.08 - pressHold * 0.035;
+    pose.lUaRy = 0.0;
+    pose.lUaRz = 0.12 - pressHold * 0.022;
+    pose.lFaRx = -0.22 - pressHold * 0.11;
+    pose.lFaRz = 0.0;
+    pose.rUaRx = -0.08 - pressHold * 0.035;
+    pose.rUaRy = 0.0;
+    pose.rUaRz = -0.12 + pressHold * 0.022;
+    pose.rFaRx = -0.22 - pressHold * 0.11;
+    pose.rFaRz = 0.0;
+
+    pose.lThRx = 0.0;
+    pose.lThRy = 0.0;
+    pose.lThRz = 0.0;
+    pose.lShnRx = 0.0;
+    pose.lFtRx = isHana ? 0.62 : 0.0;
+    pose.rThRx = 0.0;
+    pose.rThRy = 0.0;
+    pose.rThRz = 0.0;
+    pose.rShnRx = 0.0;
+    pose.rFtRx = isHana ? 0.62 : 0.0;
+
+    pose.shadowScale = 1.0;
+  } else if (anim === 'thigh_stroke') {
+    // Romantic kneeling bare-thigh caress ("По бедру"):
+    // Steve kneels gracefully in front of her, gently gazing up while his right hand glides slowly
+    // up & down her bare outer left thigh right beneath the pleated skirt edge (above the stocking cuff).
+    // Yuki stands in a graceful shy contrapposto with her left leg stepped slightly forward,
+    // right hand resting warmly toward Steve's shoulder, left hand delicately holding the side of her skirt!
+    const tune = interactTuning.thigh_stroke;
+    const u = (t / 3.2) % 1.0; // exact 64-tick MC cycle at 20 TPS
+    // 0.00..0.42 silky stroke UP -> 0.42..0.62 lingering tender caress -> 0.62..0.94 smooth stroke DOWN -> 0.94..1.00 breath
+    const stroke =
+      u < 0.42
+        ? 0.5 - 0.5 * Math.cos((u / 0.42) * Math.PI)
+        : u < 0.62
+          ? 0.96 + 0.04 * Math.sin(((u - 0.42) / 0.20) * Math.PI * 2.0)
+          : u < 0.94
+            ? 0.5 + 0.5 * Math.cos(((u - 0.62) / 0.32) * Math.PI)
+            : 0;
+    const nearHem = THREE.MathUtils.smoothstep(stroke, 0.55, 1.0);
+    const swayS = Math.sin(t * 1.15);
+    const shiver = Math.sin(t * 25.0) * nearHem * 0.007;
+    const breathCatch = Math.sin(t * 2.05) * 0.015 + nearHem * 0.032;
+
+    pose.pelvisX = 0.012 + swayS * 0.008;
+    pose.pelvisY = (isHana ? 0.980 + 0.036 : 0.980) - nearHem * 0.012;
+    pose.pelvisZ = -nearHem * 0.008;
+    pose.pelvisRx = 0.03 + nearHem * 0.02;
+    pose.pelvisRy = 0.06 + swayS * 0.022;
+    pose.pelvisRz = -0.04 + swayS * 0.018;
+
+    pose.spineRx = tune.girlLean + nearHem * 0.045 + shiver * 0.5;
+    pose.spineRy = -0.04 - swayS * 0.018;
+    pose.spineRz = 0.035 - swayS * 0.014;
+    pose.chestRx = breathCatch + shiver;
+    pose.neckRx = 0.06 + nearHem * 0.03;
+    pose.headRx = 0.28 + nearHem * 0.045;
+    pose.headRy = -0.04 + swayS * 0.028;
+    pose.headRz = -0.08 - swayS * 0.02 + shiver * 1.2;
+
+    // Right hand rests softly forward toward Steve's shoulder for shy balance
+    pose.rShRx = -0.02 - nearHem * 0.02;
+    pose.rShRz = -0.02 * nearHem - shiver;
+    pose.rUaRx = -0.78 - nearHem * 0.05;
+    pose.rUaRy = 0.14 + nearHem * 0.03;
+    pose.rUaRz = -0.10;
+    pose.rFaRx = -0.62 - nearHem * 0.06;
+    pose.rFaRz = 0.16;
+    pose.rHdRx = 0.14;
+
+    // Left hand delicately gathers the outer left side of her pleated skirt (clearly separated from Steve's wrist!)
+    pose.lShRx = 0.01 * nearHem;
+    pose.lShRz = 0.025 * nearHem + shiver;
+    pose.lUaRx = -0.18 - nearHem * 0.04;
+    pose.lUaRy = -0.22;
+    pose.lUaRz = 0.38 + nearHem * 0.04;
+    pose.lFaRx = -0.58 - nearHem * 0.08;
+    pose.lFaRz = -0.24;
+    pose.lHdRx = 0.16;
+
+    // Graceful contrapposto: left leg stepped forward exposing smooth bare thigh & stocking cuff!
+    pose.lThRx = -0.20 - nearHem * 0.02;
+    pose.lThRy = 0.04;
+    pose.lThRz = 0.03;
+    pose.lShnRx = 0.22 + nearHem * 0.04;
+    pose.lFtRx = isHana ? 0.62 : 0.0;
+
+    pose.rThRx = 0.06;
+    pose.rThRy = -0.04;
+    pose.rThRz = -0.03;
+    pose.rShnRx = 0.04;
+    pose.rFtRx = isHana ? 0.62 : 0.0;
+
+    pose.shadowScale = 1.03;
   } else if (anim === 'bed_sleep') {
     // Cozy flat-on-back sleep pose directly on the bed mattress (y = 0.5625 m, pillow at z = -0.72 m).
     // Local +Z (face/chest) points straight UP (+Y), local +Y (head) rests gently on pillow (-Z).
@@ -1397,6 +1682,16 @@ export function updateYukiRigPhysics(
       rig.neck.rotation.y = damp(rig.neck.rotation.y, clampedYaw * 0.30, 6.5);
       rig.head.rotation.y = damp(rig.head.rotation.y, clampedYaw * 0.52, 7.2);
       rig.head.rotation.x = damp(rig.head.rotation.x, targetPitch, 6.8);
+    }
+  }
+
+  // Occasional irregular glance down at her own chest during idle (then raises gaze back up to player!)
+  if (anim === 'idle' && !alignNeutral) {
+    const cg = getChestGlance(elapsed, 1);
+    if (cg.weight > 0.001) {
+      rig.neck.rotation.x += cg.weight * 0.09;
+      rig.head.rotation.x += cg.weight * 0.34;
+      rig.head.rotation.z += cg.weight * 0.035 * cg.side;
     }
   }
 
@@ -1782,7 +2077,11 @@ export function updateYukiRigPhysics(
     anim === 'attack' ||
     anim === 'twirl' ||
     anim === 'walk' ||
-    anim === 'hug'
+    anim === 'hug' ||
+    anim === 'headpat' ||
+    anim === 'spank' ||
+    anim === 'squeeze' ||
+    anim === 'thigh_stroke'
   ) {
     const minSoleY = Math.min(footMinY(true), footMinY(false));
     rig.pelvis.position.y -= minSoleY;
@@ -1837,13 +2136,33 @@ export function updateYukiRigPhysics(
   const rSitAmt = THREE.MathUtils.clamp((-rRx - 0.35) / 1.15, 0, 1);
   const anySitAmt = Math.max(lSitAmt, rSitAmt);
 
+  const spankU = anim === 'spank' ? (elapsed / 1.8) % 1.0 : -1;
+  const spankRearKick =
+    spankU >= 0.30 && spankU < 0.44
+      ? Math.sin(((spankU - 0.30) / 0.14) * Math.PI) * 0.16
+      : 0;
+  const thighU = anim === 'thigh_stroke' ? (elapsed / 3.2) % 1.0 : -1;
+  const thighStrokeVal =
+    thighU < 0
+      ? 0
+      : thighU < 0.42
+        ? 0.5 - 0.5 * Math.cos((thighU / 0.42) * Math.PI)
+        : thighU < 0.62
+          ? 0.96 + 0.04 * Math.sin(((thighU - 0.42) / 0.20) * Math.PI * 2.0)
+          : thighU < 0.94
+            ? 0.5 + 0.5 * Math.cos(((thighU - 0.62) / 0.32) * Math.PI)
+            : 0;
+  const skirtSideLift = THREE.MathUtils.smoothstep(thighStrokeVal, 0.55, 1.0) * 0.065;
+
   for (let s = 0; s < sk.radialSegments; s++) {
     const a = sk.angles[s];
     const cosA = Math.cos(a);
     const sinA = Math.sin(a);
 
     const breeze = effWind * (0.024 + 0.022 * Math.sin(elapsed * 3.0 + a * 2.0) + 0.010 * cosA);
-    const rest = Math.max(-0.008, breeze) + spinFlare + dropFlare;
+    const rearKick = spankRearKick * Math.max(0, -sinA);
+    const sideRipple = skirtSideLift * Math.max(0, cosA) * (0.75 + 0.25 * Math.sin(elapsed * 6.5 + a * 3.0));
+    const rest = Math.max(-0.008, breeze) + spinFlare + dropFlare + rearKick + sideRipple;
 
     let fl = sk.colFlare[s];
     let vel = sk.colVel[s];
@@ -2178,15 +2497,20 @@ export function updateYukiRigPhysics(
       : anim === 'walk'
         ? Math.sin(elapsed * 5.53 - 0.4) * 0.005
         : 0;
+  const sqWave = anim === 'squeeze' ? 0.5 + 0.5 * Math.sin(elapsed * 1.9) : 0;
+  const sqHold = anim === 'squeeze' ? THREE.MathUtils.smoothstep(sqWave, 0.18, 0.82) : 0;
+  const sqPressY = sqHold * 0.011;
+  const sqPressZ = -sqHold * 0.011;
+
   const bTargetY = alignNeutral
     ? 0
-    : THREE.MathUtils.clamp(-pelvisAccelY * 0.0036 - pelvisVelY * 0.026 + gaitBob, -0.032, 0.032);
+    : THREE.MathUtils.clamp(-pelvisAccelY * 0.0036 - pelvisVelY * 0.026 + gaitBob + sqPressY, -0.032, 0.032);
   const bTargetX = alignNeutral
     ? 0
     : THREE.MathUtils.clamp(-fastTurn * 0.0072 + gaitSway, -0.024, 0.024);
   const bTargetZ = alignNeutral
     ? 0
-    : THREE.MathUtils.clamp(Math.abs(pelvisAccelY) * 0.0014 + Math.abs(bTargetY) * 0.42, -0.012, 0.018);
+    : THREE.MathUtils.clamp(Math.abs(pelvisAccelY) * 0.0014 + Math.abs(bTargetY) * 0.42 + sqPressZ, -0.014, 0.018);
 
   // Soft lively underdamped harmonic spring (1–2 visible organic follow-through bounces!)
   const bK = 88;

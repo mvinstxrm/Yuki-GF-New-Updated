@@ -8,6 +8,7 @@ import * as THREE from 'three';
 
 export interface SteveRig {
   root: THREE.Group;
+  body: THREE.Group;
   head: THREE.Group;
   leftArm: THREE.Group;
   rightArm: THREE.Group;
@@ -15,6 +16,8 @@ export interface SteveRig {
   rightLeg: THREE.Group;
   headMarker: THREE.Object3D;
   chestMarker: THREE.Object3D;
+  setMcArm: (arm: THREE.Group, pitch: number, yaw: number, roll: number) => void;
+  setMcBody: (pitch: number) => void;
   dispose: () => void;
 }
 
@@ -142,16 +145,20 @@ export function buildSteveRig(castShadow: boolean): SteveRig {
   const leftLeg = buildLeg(1);
   const rightLeg = buildLeg(-1);
 
-  // Torso (8 x 12 x 4 px = 0.45 x 0.675 x 0.225 m)
+  // Torso (8 x 12 x 4 px = 0.45 x 0.675 x 0.225 m), pivot at y = 24 * P matching vanilla MC BipedEntityModel
+  const body = new THREE.Group();
+  body.position.set(0, 24 * P, 0);
+  root.add(body);
+
   const torsoMats = [shirtMat, shirtMat, shirtMat, jeansMat, torsoFrontMat, shirtMat];
   const torso = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(8 * P, 12 * P, 4 * P)), torsoMats);
-  torso.position.set(0, 18 * P, 0);
-  root.add(torso);
+  torso.position.set(0, -6 * P, 0);
+  body.add(torso);
 
-  // Arms (4 x 12 x 4 px, shoulder pivot at y = 22 * P)
+  // Arms (4 x 12 x 4 px), exact vanilla MC BipedEntityModel pivot (±5 * P, 22 * P)
   const buildArm = (side: -1 | 1) => {
     const armPivot = new THREE.Group();
-    armPivot.position.set(side * 6 * P, 22 * P, 0);
+    armPivot.position.set(side * 5 * P, 22 * P, 0);
     root.add(armPivot);
 
     const sleeve = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(4 * P, 4.5 * P, 4 * P)), shirtMat);
@@ -193,8 +200,19 @@ export function buildSteveRig(castShadow: boolean): SteveRig {
     }
   });
 
+  // Convert vanilla Minecraft BipedEntityModel Z-Y-X Euler angles to Three.js (+Y up, +Z front)
+  const setMcArm = (arm: THREE.Group, pitch: number, yaw: number, roll: number) => {
+    arm.rotation.order = 'ZYX';
+    arm.rotation.set(pitch, -yaw, -roll);
+  };
+  const setMcBody = (pitch: number) => {
+    body.rotation.order = 'ZYX';
+    body.rotation.set(pitch, 0, 0);
+  };
+
   return {
     root,
+    body,
     head,
     leftArm,
     rightArm,
@@ -202,6 +220,8 @@ export function buildSteveRig(castShadow: boolean): SteveRig {
     rightLeg,
     headMarker,
     chestMarker,
+    setMcArm,
+    setMcBody,
     dispose: () => {
       disposables.forEach((d) => d.dispose());
     },

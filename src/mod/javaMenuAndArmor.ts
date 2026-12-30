@@ -81,6 +81,7 @@ public class YukiMenuScreenHandler extends ScreenHandler {
     public static final int BTN_ACTION_HEADPAT = 6;
     public static final int BTN_ACTION_SPANK = 7;
     public static final int BTN_ACTION_SQUEEZE = 8;
+    public static final int BTN_ACTION_THIGH_STROKE = 9;
 
     public static final int BTN_GATHER_FOOD = 10;
     public static final int BTN_GATHER_WOOD = 11;
@@ -212,6 +213,7 @@ public class YukiMenuScreenHandler extends ScreenHandler {
         // Ensure Yuki belongs to the interacting player once they command/talk to her
         if (!this.yuki.isTamed() && (id == BTN_ACTION_FOLLOW || id == BTN_ACTION_STAY || id == BTN_ACTION_SIT
                 || id == BTN_ACTION_HUG || id == BTN_ACTION_HEADPAT || id == BTN_ACTION_SPANK || id == BTN_ACTION_SQUEEZE
+                || id == BTN_ACTION_THIGH_STROKE
                 || id == BTN_GATHER_TOGGLE || (id >= BTN_TALK_BASE && id < BTN_TALK_BASE + 6))) {
             this.yuki.setOwner(player);
         }
@@ -253,6 +255,10 @@ public class YukiMenuScreenHandler extends ScreenHandler {
                 return true;
             case BTN_ACTION_SQUEEZE:
                 this.yuki.requestSqueeze(player);
+                if (player instanceof ServerPlayerEntity sp) sp.closeHandledScreen();
+                return true;
+            case BTN_ACTION_THIGH_STROKE:
+                this.yuki.requestThighStroke(player);
                 if (player instanceof ServerPlayerEntity sp) sp.closeHandledScreen();
                 return true;
             case BTN_TOGGLE_STOCKINGS:
@@ -670,6 +676,7 @@ public class YukiMenuScreen extends HandledScreen<YukiMenuScreenHandler> {
                 : im == YukiEntity.INTERACT_HEADPAT ? "Гладишь (Shift — стоп)"
                 : im == YukiEntity.INTERACT_SPANK ? "Шлёпаешь (Shift — стоп)"
                 : im == YukiEntity.INTERACT_SQUEEZE ? "Жмякаешь (Shift — стоп)"
+                : im == YukiEntity.INTERACT_THIGH_STROKE ? "По бедру (Shift — стоп)"
                 : yuki.isSleepingInBed() || yuki.getBedMode() > 0
                 ? "Отдыхает на кровати"
                 : yuki.isGathering()
@@ -748,8 +755,14 @@ public class YukiMenuScreen extends HandledScreen<YukiMenuScreenHandler> {
                 isBed ? COL_ACCENT : COL_BORDER_SOFT,
                 isBed ? COL_TEXT_MAIN : COL_TEXT_DIM);
 
+        drawStyledButton(ctx, bx1, oy + 174, bw, bh, YukiMenuScreenHandler.BTN_ACTION_THIGH_STROKE,
+                "По бедру", mx, my,
+                im == YukiEntity.INTERACT_THIGH_STROKE ? 0xFF7A2D4F : 0xFF562039, 0xFF7A2D4F,
+                COL_PINK,
+                COL_TEXT_MAIN);
+
         boolean stOn = yuki.areStockingsOn();
-        drawStyledButton(ctx, ox + 14, oy + 174, 220, 22, YukiMenuScreenHandler.BTN_TOGGLE_STOCKINGS,
+        drawStyledButton(ctx, bx2, oy + 174, bw, bh, YukiMenuScreenHandler.BTN_TOGGLE_STOCKINGS,
                 "Чулки: " + (stOn ? "Вкл" : "Выкл"), mx, my,
                 COL_BG_CARD, COL_ACCENT_SOFT, COL_BORDER_SOFT, COL_TEXT_DIM);
     }
